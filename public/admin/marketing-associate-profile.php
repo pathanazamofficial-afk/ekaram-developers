@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../../app/bootstrap.php';
+require_once __DIR__ . '/_layout.php';
 Security::startSession();
 $admin = Auth::requireAdminPage();
 $pdo = Database::connection();
@@ -123,27 +124,7 @@ $suggestedDesignation = $recruitment !== false
     : null;
 $assignmentDesignations = array_reverse(MarketingAssociateHierarchy::DESIGNATIONS, true);
 ?>
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex, nofollow">
-  <title>Marketing Associate Profile | Admin | EK Aram Developers</title>
-  <link rel="stylesheet" href="/assets/css/style.css">
-  <link rel="stylesheet" href="/assets/css/admin.css">
-</head>
-<body class="admin-page">
-  <header class="admin-header">
-    <a class="brand admin-brand" href="/admin/index.php"><span class="brand-mark">EA</span><span><strong>EK ARAM</strong><small>DEVELOPERS</small></span></a>
-    <nav class="admin-user" aria-label="Admin navigation"><a href="/admin/index.php">Dashboard</a><a href="/admin/marketing-associates.php">Marketing Associates</a><a href="/admin/marketing-associate-wallet.php?id=<?= (int) $associateId ?>">Wallet</a></nav>
-  </header>
-  <main class="admin-content">
-    <div class="admin-title">
-      <div><p class="section-kicker">Associate #<?= sprintf('%03d', (int) $associate['associate_id']) ?></p><h1><?= Security::escape($associate['full_name']) ?></h1></div>
-      <a class="button button-outline-dark" href="/admin/marketing-associates.php">Back to registrations</a>
-    </div>
-    <p class="admin-message" role="status" aria-live="polite"></p>
+<?php adminPageStart($admin, 'Individual Associate Profile', 'associate-profile', [['label' => 'Marketing Associates', 'href' => '/admin/marketing-associates.php'], ['label' => $associate['full_name']]], '/admin/marketing-associates.php'); ?>
     <section class="admin-section">
       <div class="associate-dashboard-heading">
         <div>
@@ -279,8 +260,4 @@ $assignmentDesignations = array_reverse(MarketingAssociateHierarchy::DESIGNATION
       <?php if (!$walletAudit): ?><tr><td colspan="5">No wallet administration actions.</td></tr><?php endif; ?>
       </tbody></table></div>
     </section>
-  </main>
-  <script src="/assets/js/marketing-associates.js" defer></script>
-  <script src="/assets/js/admin.js" defer></script>
-</body>
-</html>
+<?php adminPageEnd(['/assets/js/marketing-associates.js', '/assets/js/admin.js']); ?>

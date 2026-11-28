@@ -16,6 +16,7 @@ if (!Security::verifyCsrf($_POST['csrf_token'] ?? null)) {
 $id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 $status = (string) ($_POST['status'] ?? '');
 $assignee = trim((string) ($_POST['assigned_to'] ?? ''));
+$vehicleType = (string) ($_POST['vehicle_type'] ?? '');
 $preferredStartInput = trim((string) ($_POST['preferred_start'] ?? ''));
 $food = (string) ($_POST['preferred_food'] ?? 'unspecified');
 $vehicleModel = trim((string) ($_POST['vehicle_model'] ?? ''));
@@ -24,16 +25,19 @@ $driverName = trim((string) ($_POST['driver_name'] ?? ''));
 $driverPhone = trim((string) ($_POST['driver_phone'] ?? ''));
 $pickupLocation = trim((string) ($_POST['pickup_location'] ?? ''));
 $instructions = trim((string) ($_POST['special_instructions'] ?? ''));
-if ($id === false || !in_array($status, ['requested', 'confirmed', 'completed', 'cancelled', 'no_show'], true)) {
+$adminRemarks = trim((string) ($_POST['admin_remarks'] ?? ''));
+if ($id === false || !in_array($status, ['requested', 'confirmed', 'rejected', 'completed', 'cancelled', 'no_show'], true)) {
     Response::json(['success' => false, 'message' => 'Choose a valid visit and status'], 422);
 }
 $preferredStart = parseVisitStart($preferredStartInput, $app['timezone']);
 if ($preferredStart === null || !in_array($food, ['veg', 'non_veg', 'unspecified'], true)
+    || !in_array($vehicleType, ['', 'own', 'company'], true)
     || mb_strlen($vehicleModel) > 100 || mb_strlen($vehicleNumber) > 30
     || mb_strlen($driverName) > 150 || mb_strlen($pickupLocation) > 500 || mb_strlen($instructions) > 2000
+    || mb_strlen($adminRemarks) > 1000 || ($status === 'rejected' && $adminRemarks === '')
     || ($driverPhone !== '' && !preg_match('/^[0-9+()\-\s]{8,25}$/', $driverPhone))
 ) {
-    Response::json(['success' => false, 'message' => 'Enter valid visit time, transport and dietary details'], 422);
+    Response::json(['success' => false, 'message' => 'Enter valid visit details and provide a reason when rejecting'], 422);
 }
 
 $assigneeId = null;
@@ -42,6 +46,19 @@ if ($assignee !== '') {
     if ($assigneeId === false) {
         Response::json(['success' => false, 'message' => 'Select a valid employee'], 422);
     }
+}
+
+function parseVisitStart(string $value, string $timezone): ?string
+{
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/', $value)) {
+        return null;
+    }
+    $local = DateTimeImmutable::createFromFormat('!Y-m-d\TH:i', $value, new DateTimeZone($timezone));
+    $errors = DateTimeImmutable::getLastErrors();
+    if ($local === false || ($errors !== false && ($errors['warning_count'] > 0 || $errors['error_count'] > 0))) {
+        return null;
+    }
+    return $local->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
 }
 
 $pdo = Database::connection();
@@ -56,8 +73,9 @@ try {
     }
 
     $transitions = [
-        'requested' => ['requested', 'confirmed', 'cancelled'],
+        'requested' => ['requested', 'confirmed', 'rejected', 'cancelled'],
         'confirmed' => ['confirmed', 'completed', 'cancelled', 'no_show'],
+        'rejected' => ['rejected'],
         'completed' => ['completed'],
         'cancelled' => ['cancelled'],
         'no_show' => ['no_show'],
@@ -65,6 +83,15 @@ try {
     if (!in_array($status, $transitions[$before['status']] ?? [], true)) {
         $pdo->rollBack();
         Response::json(['success' => false, 'message' => 'That visit status transition is not allowed'], 409);
+    }
+    $currentStart = new DateTimeImmutable($before['preferred_start'], new DateTimeZone('UTC'));
+    $requestedStart = new DateTimeImmutable($preferredStart, new DateTimeZone('UTC'));
+    $startChanged = $currentStart->format('Y-m-d H:i') !== $requestedStart->format('Y-m-d H:i');
+    if (($startChanged || ($status === 'confirmed' && $before['status'] !== 'confirmed'))
+        && $requestedStart <= new DateTimeImmutable('now', new DateTimeZone('UTC'))
+    ) {
+        $pdo->rollBack();
+        Response::json(['success' => false, 'message' => 'A site visit cannot be scheduled or confirmed in the past'], 422);
     }
     if ($assigneeId !== null) {
         $employeeCheck = $pdo->prepare(
@@ -84,19 +111,22 @@ try {
     }
 
     $preferredEnd = (new DateTimeImmutable($preferredStart, new DateTimeZone('UTC')))
-        ->modify('+1 hour')->format('Y-m-d H:i:s');
+        ->modify('+2 hours')->format('Y-m-d H:i:s');
     $pdo->prepare(
         'UPDATE site_visits
          SET status = :status, assigned_to = :assigned_to, preferred_start = :preferred_start,
-             preferred_end = :preferred_end, preferred_food = :preferred_food, vehicle_model = :vehicle_model,
+             preferred_end = :preferred_end, vehicle_type = :vehicle_type, preferred_food = :preferred_food,
+             vehicle_model = :vehicle_model,
              vehicle_number = :vehicle_number, driver_name = :driver_name, driver_phone = :driver_phone,
-             pickup_location = :pickup_location, special_instructions = :instructions, updated_at = UTC_TIMESTAMP()
+             pickup_location = :pickup_location, special_instructions = :instructions,
+             admin_remarks = :admin_remarks, updated_at = UTC_TIMESTAMP()
          WHERE id = :id'
     )->execute([
         'status' => $status,
         'assigned_to' => $assigneeId,
         'preferred_start' => $preferredStart,
         'preferred_end' => $preferredEnd,
+        'vehicle_type' => $vehicleType !== '' ? $vehicleType : null,
         'preferred_food' => $food,
         'vehicle_model' => $vehicleModel !== '' ? $vehicleModel : null,
         'vehicle_number' => $vehicleNumber !== '' ? $vehicleNumber : null,
@@ -104,18 +134,21 @@ try {
         'driver_phone' => $driverPhone !== '' ? $driverPhone : null,
         'pickup_location' => $pickupLocation !== '' ? $pickupLocation : null,
         'instructions' => $instructions !== '' ? $instructions : null,
+        'admin_remarks' => $adminRemarks !== '' ? $adminRemarks : null,
         'id' => (int) $id,
     ]);
     $after = [
         'status' => $status,
         'assigned_to' => $assigneeId,
         'preferred_start' => $preferredStart,
+        'vehicle_type' => $vehicleType,
         'preferred_food' => $food,
         'vehicle_model' => $vehicleModel,
         'vehicle_number' => $vehicleNumber,
         'driver_name' => $driverName,
         'pickup_location' => $pickupLocation,
         'special_instructions' => $instructions,
+        'admin_remarks' => $adminRemarks,
     ];
     $pdo->prepare(
         'INSERT INTO audit_logs (actor_user_id, action, entity_type, entity_id, before_data, after_data)
@@ -146,19 +179,6 @@ try {
 } catch (PDOException $exception) {
     if ($pdo->inTransaction()) {
         $pdo->rollBack();
-    }
-
-    function parseVisitStart(string $value, string $timezone): ?string
-    {
-        if (!preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/', $value)) {
-            return null;
-        }
-        $local = DateTimeImmutable::createFromFormat('!Y-m-d\TH:i', $value, new DateTimeZone($timezone));
-        $errors = DateTimeImmutable::getLastErrors();
-        if ($local === false || ($errors !== false && ($errors['warning_count'] > 0 || $errors['error_count'] > 0))) {
-            return null;
-        }
-        return $local->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
     }
     error_log('Site visit update failed: ' . $exception->getMessage());
     Response::json(['success' => false, 'message' => 'The site visit could not be updated'], 500);

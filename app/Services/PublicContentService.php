@@ -47,19 +47,7 @@ final class PublicContentService
             $statement->execute(['project_id' => $projectId]);
             $amenities = $statement->fetchAll();
 
-            $statement = $pdo->prepare(
-                "SELECT pl.plot_number, pl.dimensions, pl.area_sqyd, pl.facing_direction, pl.status, p.price_per_sqyd,
-                        CASE
-                          WHEN pl.area_sqyd IS NULL OR p.price_per_sqyd IS NULL THEN NULL
-                          ELSE ROUND(pl.area_sqyd * p.price_per_sqyd, 2)
-                        END AS total_price
-                 FROM plots pl
-                 JOIN projects p ON p.id = pl.project_id
-                 WHERE pl.project_id = :project_id
-                 ORDER BY CAST(pl.plot_number AS UNSIGNED), pl.plot_number"
-            );
-            $statement->execute(['project_id' => $projectId]);
-            $plots = $statement->fetchAll();
+            $plots = PlotMapService::load($pdo, $projectId, false, stripos((string) $project['name'], 'Quantum City') !== false);
 
             $statement = $pdo->prepare(
                 'SELECT label, spec_value

@@ -154,11 +154,15 @@ try {
         'ifsc_encrypted' => $ifscEncrypted,
         'branch_encrypted' => $branchEncrypted,
     ]);
+    $associateId = (int) $pdo->lastInsertId();
+    $employeeId = 'MA' . str_pad((string) $associateId, 6, '0', STR_PAD_LEFT);
+    $pdo->prepare(
+        'UPDATE marketing_associates SET employee_id = :employee_id, login_id = :login_id WHERE id = :id'
+    )->execute(['employee_id' => $employeeId, 'login_id' => $employeeId, 'id' => $associateId]);
     $pdo->prepare(
         'INSERT INTO marketing_associate_profiles (user_id, reporting_manager_id, profile_photo_path)
          VALUES (:user_id, :manager_id, :photo_path)'
     )->execute(['user_id' => $userId, 'manager_id' => null, 'photo_path' => $profilePhotoPath]);
-    $associateId = (int) $pdo->lastInsertId();
 
     if ($inviteId !== null) {
         $pdo->prepare(

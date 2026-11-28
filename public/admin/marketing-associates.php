@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../../app/bootstrap.php';
+require_once __DIR__ . '/_layout.php';
 Security::startSession();
 $admin = Auth::requireAdminPage();
 $csrfToken = Security::csrfToken();
@@ -46,26 +47,7 @@ $statement = Database::connection()->prepare(
 $statement->execute($parameters);
 $associates = $statement->fetchAll();
 ?>
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Marketing Associates | Admin | EK Aram Developers</title>
-  <link rel="stylesheet" href="/assets/css/style.css">
-  <link rel="stylesheet" href="/assets/css/admin.css">
-</head>
-<body class="admin-page">
-  <header class="admin-header">
-    <a class="brand admin-brand" href="/admin/index.php"><span class="brand-mark">EA</span><span><strong>EK ARAM</strong><small>DEVELOPERS</small></span></a>
-    <nav class="admin-user" aria-label="Admin navigation"><a href="/admin/index.php">Dashboard</a><a href="/">Website</a></nav>
-  </header>
-  <main class="admin-content">
-    <div class="admin-title">
-      <div><p class="section-kicker">Administration</p><h1>Marketing Associates</h1></div>
-      <a class="button button-dark" href="/admin/index.php">Back to dashboard</a>
-    </div>
-    <p class="admin-message" role="status" aria-live="polite"></p>
+<?php adminPageStart($admin, 'Marketing Associate Management', 'associate-review', [['label' => 'Marketing Associates'], ['label' => 'Registration Review']]); ?>
     <section class="admin-section">
       <h2>Registrations</h2>
       <form class="customer-search" method="get" action="/admin/marketing-associates.php">
@@ -112,8 +94,4 @@ $associates = $statement->fetchAll();
         <?php if (!$associates): ?><p class="empty-state">No Marketing Associate registrations match this search.</p><?php endif; ?>
       </div>
     </section>
-  </main>
-  <script src="/assets/js/admin.js" defer></script>
-  <script src="/assets/js/marketing-associates.js" defer></script>
-</body>
-</html>
+<?php adminPageEnd(['/assets/js/admin.js', '/assets/js/marketing-associates.js']); ?>

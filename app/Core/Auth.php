@@ -52,6 +52,16 @@ final class Auth
 
     public static function requireMarketingAssociatePage(): array
     {
+        return self::requireMarketingAssociate(true);
+    }
+
+    public static function requireMarketingAssociatePasswordPage(): array
+    {
+        return self::requireMarketingAssociate(false);
+    }
+
+    private static function requireMarketingAssociate(bool $enforcePasswordChange): array
+    {
         Security::startSession();
         self::preventPrivateCaching();
         $user = self::currentUser();
@@ -66,10 +76,34 @@ final class Auth
             exit;
         }
 
+        if ($enforcePasswordChange && !empty($user['must_change_password'])) {
+            header('Location: /marketing-associate/change-password.php', true, 303);
+            exit;
+        }
+
         return $user;
     }
 
     public static function requireMarketingAssociateApi(): array
+    {
+        $user = self::requireMarketingAssociateApiUser();
+        if (!empty($user['must_change_password'])) {
+            Response::json([
+                'success' => false,
+                'message' => 'Change your temporary password before using the associate portal.',
+                'password_change_required' => true,
+            ], 403);
+        }
+
+        return $user;
+    }
+
+    public static function requireMarketingAssociatePasswordApi(): array
+    {
+        return self::requireMarketingAssociateApiUser();
+    }
+
+    private static function requireMarketingAssociateApiUser(): array
     {
         Security::startSession();
         self::preventPrivateCaching();
@@ -129,19 +163,39 @@ final class Auth
         }
 
         $statement = Database::connection()->prepare(
-            "SELECT u.id, u.full_name, u.account_status, r.code AS role_code
+            "SELECT u.id, u.full_name, u.account_status, u.session_version,
+                    COALESCE(ma.must_change_password, 0) AS must_change_password,
+                    r.code AS role_code
              FROM users u JOIN roles r ON r.id = u.role_id
+             LEFT JOIN marketing_associates ma ON ma.user_id = u.id
              WHERE u.id = :id AND u.account_status = 'active'
              LIMIT 1"
         );
         $statement->execute(['id' => $_SESSION['user_id']]);
         $user = $statement->fetch();
         if ($user === false) {
-            unset($_SESSION['user_id']);
+             self::invalidateCurrentSession();
             return null;
         }
 
+        if ($user['role_code'] === 'marketing_associate') {
+            $currentVersion = (int) $user['session_version'];
+            if (!isset($_SESSION['session_version'])
+                || (int) $_SESSION['session_version'] !== $currentVersion
+            ) {
+                self::invalidateCurrentSession();
+                return null;
+            }
+        }
+
         return $user;
+    }
+
+    private static function invalidateCurrentSession(): void
+    {
+        unset($_SESSION['user_id'], $_SESSION['role_code'], $_SESSION['session_version']);
+        session_regenerate_id(true);
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
     }
 
     private static function preventPrivateCaching(): void

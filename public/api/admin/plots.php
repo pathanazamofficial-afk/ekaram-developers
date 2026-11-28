@@ -14,6 +14,83 @@ if (!Security::verifyCsrf($_POST['csrf_token'] ?? null)) {
 }
 
 $action = (string) ($_POST['action'] ?? 'save');
+if ($action === 'update_map') {
+    $mapPlotId = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    $coordinatePattern = '/^\d{1,5}(?:\.\d{1,3})?$/';
+    $xInput = trim((string) ($_POST['x'] ?? ''));
+    $yInput = trim((string) ($_POST['y'] ?? ''));
+    $widthInput = trim((string) ($_POST['width'] ?? ''));
+    $heightInput = trim((string) ($_POST['height'] ?? ''));
+    $position = (string) ($_POST['position'] ?? 'pending');
+    if ($mapPlotId === false
+        || !preg_match($coordinatePattern, $xInput)
+        || !preg_match($coordinatePattern, $yInput)
+        || !preg_match($coordinatePattern, $widthInput)
+        || !preg_match($coordinatePattern, $heightInput)
+        || !in_array($position, ['pending', 'verified'], true)
+    ) {
+        Response::json(['success' => false, 'message' => 'Enter valid map coordinates and boundaries'], 422);
+    }
+
+    $x = (float) $xInput;
+    $y = (float) $yInput;
+    $width = (float) $widthInput;
+    $height = (float) $heightInput;
+    if ($width < 48 || $width > 1000 || $height < 36 || $height > 1000
+        || $x - ($width / 2) < 0 || $x + ($width / 2) > PlotMapLayout::WIDTH
+        || $y - ($height / 2) < 0 || $y + ($height / 2) > PlotMapLayout::HEIGHT
+    ) {
+        Response::json(['success' => false, 'message' => 'The plot boundary must remain within the map and use valid dimensions'], 422);
+    }
+
+    $points = PlotMapLayout::rectangle($x, $y, $width, $height);
+    $geometry = json_encode(['version' => 1, 'position' => $position, 'points' => $points], JSON_THROW_ON_ERROR);
+    $pdo = Database::connection();
+    $pdo->beginTransaction();
+    try {
+        $statement = $pdo->prepare(
+            'SELECT id, project_id, plot_number, map_x, map_y, map_geometry
+             FROM plots WHERE id = :id FOR UPDATE'
+        );
+        $statement->execute(['id' => (int) $mapPlotId]);
+        $before = $statement->fetch();
+        if ($before === false) {
+            $pdo->rollBack();
+            Response::json(['success' => false, 'message' => 'Plot not found'], 404);
+        }
+
+        $pdo->prepare(
+            'UPDATE plots SET map_x = :x, map_y = :y, map_geometry = :geometry WHERE id = :id'
+        )->execute([
+            'x' => $x,
+            'y' => $y,
+            'geometry' => $geometry,
+            'id' => (int) $mapPlotId,
+        ]);
+        $pdo->prepare(
+            'INSERT INTO audit_logs (actor_user_id, action, entity_type, entity_id, before_data, after_data)
+             VALUES (:actor, \'plot_map_updated\', \'plot\', :entity_id, :before_data, :after_data)'
+        )->execute([
+            'actor' => (int) $admin['id'],
+            'entity_id' => (int) $mapPlotId,
+            'before_data' => json_encode($before, JSON_THROW_ON_ERROR),
+            'after_data' => json_encode([
+                'map_x' => $x,
+                'map_y' => $y,
+                'map_geometry' => $geometry,
+            ], JSON_THROW_ON_ERROR),
+        ]);
+        $pdo->commit();
+        Response::json(['success' => true, 'message' => 'Map placement saved']);
+    } catch (PDOException $exception) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        error_log('Plot map placement save failed: ' . $exception->getMessage());
+        Response::json(['success' => false, 'message' => 'The map placement could not be saved'], 500);
+    }
+}
+
 $id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 $projectId = filter_var($_POST['project_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 $number = trim((string) ($_POST['plot_number'] ?? ''));

@@ -13,11 +13,16 @@ require_once __DIR__ . '/Core/Auth.php';
 require_once __DIR__ . '/Services/UploadService.php';
 require_once __DIR__ . '/Services/CommissionService.php';
 require_once __DIR__ . '/Services/MarketingAssociateHierarchy.php';
+require_once __DIR__ . '/Services/MarketingAssociateAccountService.php';
+require_once __DIR__ . '/Services/MarketingAssociateXlsxExport.php';
 require_once __DIR__ . '/Services/BookingService.php';
+require_once __DIR__ . '/Services/SiteVisitSchedule.php';
 require_once __DIR__ . '/Services/PayoutEncryption.php';
 require_once __DIR__ . '/Services/MarketingAssociateDataProtection.php';
 require_once __DIR__ . '/Services/MarketingAssociateWalletService.php';
 require_once __DIR__ . '/Services/PublicContentService.php';
+require_once __DIR__ . '/Services/PlotMapLayout.php';
+require_once __DIR__ . '/Services/PlotMapService.php';
 
 $app = appConfig();
 date_default_timezone_set($app['timezone']);

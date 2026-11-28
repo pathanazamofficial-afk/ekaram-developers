@@ -34,10 +34,13 @@ function filterPlotCards() {
     const facingParts = plot.dataset.facing.split(/\s*(?:&|-)\s*/);
     const facingMatches = !facing
       || (cardinalDirections.includes(facing) ? facingParts.includes(facing) : plot.dataset.facing === facing);
+    const statusMatches = !status
+      || (status === "recent_agreement" && plot.dataset.agreementCompleted === "1")
+      || (status !== "recent_agreement" && plot.dataset.status === status);
     const matches = facingMatches
-      && (!status || plot.dataset.status === status)
+      && statusMatches
       && (!query || plot.dataset.search.toLocaleLowerCase().includes(query));
-    plot.hidden = !matches;
+    plot.toggleAttribute("hidden", !matches);
     if (matches) visibleCount += 1;
   });
 
@@ -61,11 +64,18 @@ plotBoard?.addEventListener("click", (event) => {
 
   plotDialog.querySelector("[data-plot-dialog-title]").textContent = `Plot ${plot.dataset.plot}`;
   plotDialog.querySelector("[data-plot-dialog-status]").textContent = plot.dataset.statusLabel;
+  plotDialog.querySelector("[data-plot-dialog-project]").textContent = plot.dataset.projectName;
+  plotDialog.querySelector("[data-plot-dialog-dimensions]").textContent = plot.dataset.dimensions || "Not specified";
   plotDialog.querySelector("[data-plot-dialog-area]").textContent = plot.dataset.area;
   plotDialog.querySelector("[data-plot-dialog-facing]").textContent = plot.dataset.facingLabel;
   plotDialog.querySelector("[data-plot-dialog-rate]").textContent = plot.dataset.rate;
   plotDialog.querySelector("[data-plot-dialog-price]").textContent = plot.dataset.price;
-  plotDialog.querySelector("[data-enquire-plot]").dataset.enquirePlot = plot.dataset.plot;
+  plotDialog.querySelector("[data-plot-dialog-position]").textContent = plot.dataset.position === "verified"
+    ? "Verified"
+    : "Position pending verification";
+  const enquireLink = plotDialog.querySelector("[data-enquire-plot]");
+  enquireLink.dataset.enquirePlot = plot.dataset.plot;
+  enquireLink.hidden = plot.dataset.status !== "available";
   plotDialog.showModal();
 });
 
@@ -78,11 +88,30 @@ document.querySelectorAll("[data-plot-zoom]").forEach((button) => {
     const currentZoom = Number(board.dataset.zoom || "1");
     const nextZoom = button.dataset.plotZoom === "reset"
       ? 1
-      : Math.min(1.5, Math.max(0.7, currentZoom + (button.dataset.plotZoom === "in" ? 0.1 : -0.1)));
+      : Math.min(2, Math.max(0.4, currentZoom + (button.dataset.plotZoom === "in" ? 0.1 : -0.1)));
     const roundedZoom = Math.round(nextZoom * 10) / 10;
     board.dataset.zoom = String(roundedZoom);
     board.style.zoom = String(roundedZoom);
     output.value = `${Math.round(roundedZoom * 100)}%`;
+    if (button.dataset.plotZoom === "reset") {
+      document.querySelector(".plot-map-wrap")?.scrollTo({ left: 0, top: 0, behavior: "smooth" });
+    }
+  });
+});
+
+document.querySelectorAll("[data-map-fullscreen]").forEach((button) => {
+  button.addEventListener("click", async () => {
+    const viewport = document.querySelector("[data-map-viewport]");
+    if (!viewport) return;
+    try {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+      } else {
+        await viewport.requestFullscreen();
+      }
+    } catch {
+      button.textContent = "Full screen unavailable";
+    }
   });
 });
 

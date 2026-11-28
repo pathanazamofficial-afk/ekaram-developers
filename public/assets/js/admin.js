@@ -37,11 +37,14 @@ document.querySelectorAll("form[data-admin-form]").forEach((form) => {
         }
       }
       if (response.ok && result.success && !form.hasAttribute("data-admin-stay")) {
-        if (result.redirect_url === "/admin/index.php") {
-          window.location.assign(result.redirect_url);
-        } else {
-          window.location.reload();
+        if (typeof result.redirect_url === "string") {
+          const redirectUrl = new URL(result.redirect_url, window.location.origin);
+          if (redirectUrl.origin === window.location.origin) {
+            window.location.assign(redirectUrl.href);
+            return;
+          }
         }
+        window.location.reload();
       }
     } catch (error) {
       if (message) message.textContent = "The request could not be completed. Please try again.";

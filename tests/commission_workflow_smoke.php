@@ -111,10 +111,17 @@ try {
         "UPDATE marketing_associates SET approval_status = 'approved', designation_code = 'marketing_manager'
          WHERE user_id = :id"
     )->execute(['id' => $associateUserId]);
+    $sessionVersionStatement = $pdo->prepare('SELECT session_version FROM users WHERE id = :id');
+    $sessionVersionStatement->execute(['id' => $associateUserId]);
+    $associateSessionVersion = $sessionVersionStatement->fetchColumn();
+    if ($associateSessionVersion === false) {
+        throw new RuntimeException('The associate session version could not be loaded');
+    }
     Security::startSession();
     $savedSession = $_SESSION;
     $_SESSION['user_id'] = $associateUserId;
     $_SESSION['role_code'] = 'marketing_associate';
+    $_SESSION['session_version'] = (int) $associateSessionVersion;
     if ((int) Auth::requireMarketingAssociateApi()['id'] !== $associateUserId) {
         throw new RuntimeException('An approved designated associate without a manager cannot access the portal');
     }
@@ -291,6 +298,54 @@ try {
     if ($adminId === false) {
         throw new RuntimeException('An admin account is required to test batch wallet credit');
     }
+    $pdo->prepare(
+        "INSERT INTO plots (project_id, plot_number, dimensions, area_sqyd, status, total_price)
+         VALUES (:project_id, 'SMOKE-ADMIN', '10 x 10', 100, 'available', 100000)"
+    )->execute(['project_id' => $projectId]);
+    $adminPlotId = (int) $pdo->lastInsertId();
+    $pdo->prepare(
+        "INSERT INTO customers (full_name, phone, consent_at)
+         VALUES ('Admin booking smoke test', :phone, UTC_TIMESTAMP())"
+    )->execute(['phone' => '+1666' . $sequence]);
+    $adminCustomerId = (int) $pdo->lastInsertId();
+    $pdo->prepare(
+        "INSERT INTO leads (customer_id, project_id, source, enquiry_type, interest, status, created_by)
+         VALUES (:customer_id, :project_id, 'admin', 'booking_request', 'plot', 'new', :created_by)"
+    )->execute([
+        'customer_id' => $adminCustomerId,
+        'project_id' => $projectId,
+        'created_by' => (int) $adminId,
+    ]);
+    $adminLeadId = (int) $pdo->lastInsertId();
+    try {
+        BookingService::reserveForAdmin($pdo, (int) $adminId, $leadId, $adminPlotId);
+        throw new RuntimeException('An admin booking accepted a lead created by an associate');
+    } catch (DomainException $expected) {
+        if ($expected->getMessage() !== 'The admin booking lead could not be found') {
+            throw $expected;
+        }
+    }
+    $adminReservation = BookingService::reserveForAdmin($pdo, (int) $adminId, $adminLeadId, $adminPlotId);
+    $adminBookingCheck = $pdo->prepare(
+        'SELECT b.status, b.agent_id, b.lead_owner_id, b.total_price,
+                TIMESTAMPDIFF(SECOND, UTC_TIMESTAMP(), b.reservation_expires_at) AS seconds_remaining,
+                pl.status AS plot_status
+         FROM bookings b JOIN plots pl ON pl.id = b.plot_id WHERE b.id = :id'
+    );
+    $adminBookingCheck->execute(['id' => (int) $adminReservation['id']]);
+    $adminBooking = $adminBookingCheck->fetch();
+    if ($adminBooking === false
+        || $adminBooking['status'] !== 'reserved'
+        || $adminBooking['agent_id'] !== null
+        || $adminBooking['lead_owner_id'] !== null
+        || $adminBooking['plot_status'] !== 'reserved'
+        || (float) $adminBooking['total_price'] !== 100000.0
+        || (int) $adminBooking['seconds_remaining'] > 36000
+        || (int) $adminBooking['seconds_remaining'] < 35900
+    ) {
+        throw new RuntimeException('An admin booking must reserve an available plot for ten hours without associate attribution');
+    }
+
     $held = CommissionService::reviewBatch(
         $pdo,
         (int) $registration['batch_id'],
@@ -345,7 +400,7 @@ try {
         }
     }
 
-    echo "PASS: unified-account recruitment invitations are hashed and single-use; designation hierarchy is visible; booking-stage commission is absent; milestones accrue only new verified collections; batch approval/hold and ledger credits are transactional; duplicate milestone rejected." . PHP_EOL;
+    echo "PASS: unified-account recruitment invitations are hashed and single-use; designation hierarchy is visible; admin bookings reserve plots for ten hours without associate attribution; booking-stage commission is absent; milestones accrue only new verified collections; batch approval/hold and ledger credits are transactional; duplicate milestone rejected." . PHP_EOL;
 } finally {
     if ($pdo->inTransaction()) {
         $pdo->rollBack();

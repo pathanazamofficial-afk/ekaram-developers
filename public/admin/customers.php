@@ -2,78 +2,84 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../../app/bootstrap.php';
+require_once __DIR__ . '/_layout.php';
 Security::startSession();
-Auth::requireAdminPage();
+$admin = Auth::requireAdminPage();
+$pdo = Database::connection();
 $search = trim((string) ($_GET['q'] ?? ''));
 if (mb_strlen($search) > 100) {
     $search = mb_substr($search, 0, 100);
 }
-$pdo = Database::connection();
+$page = max(1, (int) filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT, ['options' => ['default' => 1, 'min_range' => 1]]));
+$pageSize = 50;
+$needle = '%' . $search . '%';
+$countStatement = $pdo->prepare(
+    'SELECT COUNT(*) FROM customers c
+     WHERE (:search_name = \'\'
+       OR c.full_name LIKE :name_query
+       OR c.phone LIKE :phone_query
+       OR c.email LIKE :email_query)'
+);
+$countStatement->execute(['search_name' => $search, 'name_query' => $needle, 'phone_query' => $needle, 'email_query' => $needle]);
+$totalCustomers = (int) $countStatement->fetchColumn();
+$totalPages = max(1, (int) ceil($totalCustomers / $pageSize));
+$page = min($page, $totalPages);
 $statement = $pdo->prepare(
     'SELECT c.id, c.full_name, c.phone, c.email, c.address, c.created_at,
-            COALESCE(l.lead_count, 0) AS lead_count, l.last_lead_at
+            COALESCE(l.lead_count, 0) AS lead_count, l.last_lead_at,
+            COALESCE(b.booking_count, 0) AS booking_count
      FROM customers c
      LEFT JOIN (
        SELECT customer_id, COUNT(*) AS lead_count, MAX(created_at) AS last_lead_at
        FROM leads GROUP BY customer_id
      ) l ON l.customer_id = c.id
+     LEFT JOIN (
+       SELECT customer_id, COUNT(*) AS booking_count FROM bookings GROUP BY customer_id
+     ) b ON b.customer_id = c.id
      WHERE (:search_name = \'\'
        OR c.full_name LIKE :name_query
        OR c.phone LIKE :phone_query
        OR c.email LIKE :email_query)
-     ORDER BY c.id DESC LIMIT 100'
+     ORDER BY c.id DESC LIMIT :limit OFFSET :offset'
 );
-$needle = '%' . $search . '%';
-$statement->execute([
-    'search_name' => $search,
-    'name_query' => $needle,
-    'phone_query' => $needle,
-    'email_query' => $needle,
-]);
+$statement->bindValue('search_name', $search);
+$statement->bindValue('name_query', $needle);
+$statement->bindValue('phone_query', $needle);
+$statement->bindValue('email_query', $needle);
+$statement->bindValue('limit', $pageSize, PDO::PARAM_INT);
+$statement->bindValue('offset', ($page - 1) * $pageSize, PDO::PARAM_INT);
+$statement->execute();
 $customers = $statement->fetchAll();
-$csrfToken = Security::csrfToken();
+$baseQuery = $search !== '' ? ['q' => $search] : [];
 ?>
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Customers | EK Aram Developers</title>
-  <link rel="stylesheet" href="/assets/css/style.css">
-  <link rel="stylesheet" href="/assets/css/admin.css">
-</head>
-<body class="admin-page">
-  <header class="admin-header">
-    <a class="brand admin-brand" href="/admin/index.php"><span class="brand-mark">EA</span><span><strong>EK ARAM</strong><small>DEVELOPERS</small></span></a>
-    <a class="button button-outline" href="/admin/index.php">Dashboard</a>
-  </header>
-  <main class="admin-content">
-    <div class="admin-title"><div><p class="section-kicker">Customer records</p><h1>Customers</h1></div></div>
-    <p class="admin-message" role="status" aria-live="polite"></p>
-    <form class="customer-search" method="get">
-      <label for="customer-query">Search name, phone or email</label>
-      <input id="customer-query" name="q" value="<?= Security::escape($search) ?>" maxlength="100">
-      <button class="button button-dark" type="submit">Search</button>
-    </form>
-    <section class="admin-section">
-      <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Customer contact</th><th>Address</th><th>Leads</th><th>Last enquiry (UTC)</th><th>Update contact</th></tr></thead><tbody>
-      <?php foreach ($customers as $customer): ?>
-        <tr><td><?= Security::escape($customer['full_name']) ?><br><?= Security::escape($customer['phone']) ?><br><?= Security::escape((string) $customer['email']) ?></td>
-          <td><?= Security::escape((string) $customer['address']) ?></td><td><?= (int) $customer['lead_count'] ?></td><td><?= Security::escape((string) $customer['last_lead_at']) ?></td>
-          <td><details><summary>Edit contact</summary><form class="admin-form" data-admin-form action="/api/admin/customers.php" method="post">
-            <input type="hidden" name="csrf_token" value="<?= Security::escape($csrfToken) ?>">
-            <input type="hidden" name="id" value="<?= (int) $customer['id'] ?>">
-            <label>Full name<input name="full_name" value="<?= Security::escape($customer['full_name']) ?>" maxlength="150" required></label>
-            <label>Phone<input name="phone" value="<?= Security::escape($customer['phone']) ?>" maxlength="25" required></label>
-            <label>Email<input name="email" type="email" value="<?= Security::escape((string) $customer['email']) ?>" maxlength="190"></label>
-            <label>Address<textarea name="address" maxlength="500"><?= Security::escape((string) $customer['address']) ?></textarea></label>
-            <button type="submit">Save contact details</button>
-          </form></details></td></tr>
-      <?php endforeach; ?>
-      <?php if (!$customers): ?><tr><td colspan="5">No customer records found.</td></tr><?php endif; ?>
-      </tbody></table></div>
-    </section>
-  </main>
-  <script src="/assets/js/admin.js" defer></script>
-</body>
-</html>
+<?php adminPageStart($admin, 'All Customers', 'customers', [['label' => 'Customers'], ['label' => 'All Customers']]); ?>
+<section class="admin-section">
+  <form class="customer-search" method="get" action="/admin/customers.php">
+    <label for="customer-query">Search name, phone or email</label>
+    <input id="customer-query" name="q" value="<?= Security::escape($search) ?>" maxlength="100">
+    <button class="button button-dark" type="submit">Search</button>
+    <a class="button button-outline-dark" href="/admin/customers.php">Clear</a>
+  </form>
+  <p><?= $totalCustomers ?> customer record<?= $totalCustomers === 1 ? '' : 's' ?> · Page <?= $page ?> of <?= $totalPages ?></p>
+  <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Customer</th><th>Contact</th><th>Leads</th><th>Bookings</th><th>Last enquiry (UTC)</th><th>Details</th></tr></thead><tbody>
+  <?php foreach ($customers as $customer): ?>
+    <tr>
+      <td><?= Security::escape($customer['full_name']) ?></td>
+      <td><?= Security::escape($customer['phone']) ?><br><?= Security::escape((string) ($customer['email'] ?? '')) ?></td>
+      <td><?= (int) $customer['lead_count'] ?></td>
+      <td><?= (int) $customer['booking_count'] ?></td>
+      <td><?= Security::escape((string) ($customer['last_lead_at'] ?? '—')) ?></td>
+      <td><a href="/admin/customer.php?id=<?= (int) $customer['id'] ?>&amp;return=<?= rawurlencode('/admin/customers.php?' . http_build_query($baseQuery + ['page' => $page])) ?>">Open customer</a></td>
+    </tr>
+  <?php endforeach; ?>
+  <?php if (!$customers): ?><tr><td colspan="6">No customer records found.</td></tr><?php endif; ?>
+  </tbody></table></div>
+  <?php if ($totalPages > 1): ?>
+    <nav class="pagination" aria-label="Customer pages">
+      <?php if ($page > 1): ?><a href="/admin/customers.php?<?= Security::escape(http_build_query($baseQuery + ['page' => $page - 1])) ?>">Previous</a><?php endif; ?>
+      <span>Page <?= $page ?> / <?= $totalPages ?></span>
+      <?php if ($page < $totalPages): ?><a href="/admin/customers.php?<?= Security::escape(http_build_query($baseQuery + ['page' => $page + 1])) ?>">Next</a><?php endif; ?>
+    </nav>
+  <?php endif; ?>
+</section>
+<?php adminPageEnd(); ?>

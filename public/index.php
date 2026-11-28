@@ -67,14 +67,6 @@ $defaultLocations = [
     ['SRM University', '25 Min'],
     ['TTD Temple, Venkatayapalem', '30 Min'],
 ];
-$defaultHighlights = [
-    ['80 Ft, 40 Ft and 30 Ft Roads', 'Road widths listed in the supplied project brochure.'],
-    ['Grand Entrance Arch', 'Entrance feature shown in the supplied project brochure.'],
-    ['Avenue Plantation', 'Plantation feature listed in the supplied project brochure.'],
-    ['Beautiful Parks', 'Park feature listed in the supplied project brochure.'],
-    ["Children's Play Area", 'Play-area feature listed in the supplied project brochure.'],
-    ['Walking Tracks', 'Walking-track feature listed in the supplied project brochure.'],
-];
 $defaultAmenities = [
     ['Wide internal roads', 'Road widths listed in the supplied brochure: 80 Ft, 40 Ft and 30 Ft.'],
     ['Grand entrance arch', 'Entrance feature shown in the supplied project brochure.'],
@@ -86,24 +78,12 @@ $defaultAmenities = [
 ];
 
 $storedLocations = [];
-$storedHighlights = [];
-$otherSpecifications = [];
 foreach ($content['specifications'] as $specification) {
     $label = (string) $specification['label'];
     if (stripos($label, 'Location: ') === 0) {
         $storedLocations[] = [
             'name' => trim(substr($label, strlen('Location: '))),
             'distance' => (string) $specification['spec_value'],
-        ];
-    } elseif (stripos($label, 'Highlight: ') === 0) {
-        $storedHighlights[] = [
-            'name' => trim(substr($label, strlen('Highlight: '))),
-            'description' => (string) $specification['spec_value'],
-        ];
-    } else {
-        $otherSpecifications[] = [
-            'name' => $label,
-            'description' => (string) $specification['spec_value'],
         ];
     }
 }
@@ -125,24 +105,12 @@ $locationSortKey = static function (array $location): array {
 usort($locations, static function (array $left, array $right) use ($locationSortKey): int {
     return $locationSortKey($left) <=> $locationSortKey($right);
 });
-$highlights = $storedHighlights ?: ($otherSpecifications ?: array_map(
-    static fn(array $item): array => ['name' => $item[0], 'description' => $item[1]],
-    $defaultHighlights
-));
 $amenities = $content['amenities'] ?: array_map(
     static fn(array $item): array => ['name' => $item[0], 'description' => $item[1], 'image_path' => null],
     $defaultAmenities
 );
 
 $amenityIcons = ['↔', '⌂', '♧', '✳', '▱', '↗', '◇'];
-$highlightIcons = [
-    '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 39 15 9h6l-4 30m11 0-4-30h6l11 30M10 28h28M13 18h22"/></svg>',
-    '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 39V23a18 18 0 0 1 36 0v16M12 39V23a12 12 0 0 1 24 0v16M3 39h42"/></svg>',
-    '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 42V20m0 11L12 20m12 5 12-13M8 16l8-8 8 8m8-1 8-8 8 8M18 42h12"/></svg>',
-    '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 42V24m0 9-9-9m9 3 10-10M7 42h34M8 20h8v8H8zm20-8h8v8h-8zm-8 15h8v8h-8z"/></svg>',
-    '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 40V18l16-10 16 10v22M18 40V28h12v12M6 20l18-12 18 12"/></svg>',
-    '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="27" cy="9" r="4"/><path d="m23 18-7 8 8 4 5-7 7 5m-16-2-5 12m9-6 8 11M11 42h27"/></svg>',
-];
 $brochureGallery = [
     ['src' => '/assets/images/entrance-concept.jpg', 'alt' => 'Illustrative entrance rendering from the supplied brochure; not a photograph of completed facilities.', 'caption' => 'Entrance concept shown in the brochure'],
     ['src' => '/assets/images/family-lifestyle-reference.jpg', 'alt' => 'Family lifestyle reference image used in the supplied brochure.', 'caption' => 'Family lifestyle reference from the brochure'],
@@ -294,28 +262,6 @@ $canonicalUrl = $app['url'] !== '' ? $app['url'] . '/' : '';
       </div>
     </section>
 
-    <section class="highlights section" id="highlights">
-      <div class="container">
-        <div class="section-heading">
-          <div><p class="section-kicker">Brochure-listed features</p><h2>PREMIUM PROJECT HIGHLIGHTS</h2></div>
-        </div>
-        <div class="highlight-grid premium-highlight-grid">
-          <?php foreach ($highlights as $index => $highlight): ?>
-            <article class="highlight-card">
-              <span class="feature-icon"><?= $highlightIcons[$index % count($highlightIcons)] ?></span>
-              <h3><?= Security::escape($highlight['name']) ?></h3>
-              <p><?= Security::escape($highlight['description']) ?></p>
-            </article>
-          <?php endforeach; ?>
-          <article class="highlight-card family-highlight">
-            <span class="feature-icon" aria-hidden="true">♡</span>
-            <h3>A Healthy Happy Future for Your Family</h3>
-            <p>A family-oriented aspiration featured in the supplied brochure.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
     <section class="amenities section" id="amenities">
       <div class="container">
         <div class="section-heading">
@@ -364,7 +310,12 @@ $canonicalUrl = $app['url'] !== '' ? $app['url'] . '/' : '';
           <div class="plot-map-actions">
             <div class="plot-statuses plot-statuses-expanded" aria-label="Plot status legend">
               <?php foreach (PlotStatus::LABELS as $statusClass => $statusLabel): ?>
-                <span><i class="status-<?= Security::escape($statusClass) ?>"></i><?= Security::escape($statusLabel) ?></span>
+                <?php
+                  $agreementLegend = $statusClass === 'recent_agreement';
+                  $mapLegendClass = PlotMapLayout::colorClass($statusClass, $agreementLegend);
+                  $mapLegendLabel = PlotMapLayout::statusLabel($statusClass, $agreementLegend);
+                ?>
+                <span><i class="status-<?= Security::escape($mapLegendClass) ?>"></i><?= Security::escape($mapLegendLabel) ?></span>
               <?php endforeach; ?>
             </div>
             <div class="plot-zoom-controls" role="group" aria-label="Plot map zoom controls">
@@ -373,23 +324,20 @@ $canonicalUrl = $app['url'] !== '' ? $app['url'] . '/' : '';
               <output data-plot-zoom-level aria-live="polite">100%</output>
               <button type="button" data-plot-zoom="in" aria-label="Zoom in">+</button>
               <button type="button" data-plot-zoom="reset">Reset</button>
+              <button type="button" data-map-fullscreen>Full screen</button>
             </div>
           </div>
-          <p class="plot-map-instructions">View the supplied site layout below. The interactive plot cards are a separate numbered inventory; choose one to view its full area and price.</p>
+          <div class="plot-map-legend-note"><span><i aria-hidden="true"></i>Position pending verification</span><span><i class="site-visit-key" aria-hidden="true"></i>Site visit scheduled</span></div>
+          <p class="plot-map-instructions">All <?= count($content['plots']) ?> database plots are clickable on the map. Plot positions are pending verification against the supplied approved PDF; do not treat approximate placements as surveyed boundaries.</p>
         <?php endif; ?>
         <?php if ($content['plots']): ?>
           <div class="plot-site-plan">
             <div>
               <p class="section-kicker">Supplied project layout</p>
               <h3>Quantum City @ Lam Site Plan</h3>
-              <p>Agreement plots are marked in the interactive inventory below.</p>
+              <p>The map shows the live database status for every plot. Open positions are marked as pending verification.</p>
             </div>
             <a class="button button-outline-dark" href="/assets/project-layout-plan.pdf" target="_blank" rel="noopener">Open full layout</a>
-          </div>
-          <div class="plot-site-plan-view">
-            <iframe src="/assets/project-layout-plan.pdf#toolbar=0&amp;navpanes=0&amp;view=FitH" title="Quantum City @ Lam supplied layout plan" loading="lazy">
-              <p>Your browser cannot display the layout inline. <a href="/assets/project-layout-plan.pdf">Open the layout plan</a>.</p>
-            </iframe>
           </div>
           <div class="plot-filter-controls" role="search" aria-label="Search plot inventory">
             <label for="plot-search">Search by plot, area, price or facing
@@ -407,7 +355,7 @@ $canonicalUrl = $app['url'] !== '' ? $app['url'] . '/' : '';
               <select id="plot-status-filter" data-status-filter>
                 <option value="">All statuses</option>
                 <?php foreach (PlotStatus::LABELS as $status => $label): ?>
-                  <option value="<?= Security::escape($status) ?>"><?= Security::escape($label) ?></option>
+                  <option value="<?= Security::escape($status) ?>"><?= Security::escape(PlotMapLayout::statusLabel($status, $status === 'recent_agreement')) ?></option>
                 <?php endforeach; ?>
               </select>
             </label>
@@ -416,39 +364,11 @@ $canonicalUrl = $app['url'] !== '' ? $app['url'] . '/' : '';
           </div>
           <p class="plot-filter-empty" data-plot-filter-empty hidden>No plots match these search filters.</p>
           <div class="plot-map-wrap">
-            <div class="plot-board" aria-label="Interactive database-backed plot layout" data-plot-board>
-              <?php foreach ($content['plots'] as $plot): ?>
-                <?php
-                  $plotStatus = PlotStatus::isValid($plot['status']) ? $plot['status'] : 'blocked';
-                  $plotStatusLabel = PlotStatus::LABELS[$plotStatus];
-                  $plotArea = $plot['area_sqyd'] !== null ? number_format((float) $plot['area_sqyd'], 2, '.', ',') . ' Sq. Yds.' : 'Area Not Specified';
-                  $plotFacing = (string) ($plot['facing_direction'] ?? '');
-                  $plotFacingLabel = $plotFacing !== '' ? $plotFacing . ' Facing' : 'Facing Not Specified';
-                  $plotPrice = $plot['total_price'] !== null ? '₹' . Money::formatIndian((string) $plot['total_price']) : 'Price Not Available';
-                  $plotRate = $plot['price_per_sqyd'] !== null ? '₹' . Money::formatIndian((string) $plot['price_per_sqyd']) : 'Rate Not Set';
-                  $priceSearch = $plot['total_price'] !== null
-                      ? rtrim(rtrim(number_format((float) $plot['total_price'], 2, '.', ''), '0'), '.')
-                      : '';
-                  $plotSearch = implode(' ', array_filter([
-                      (string) $plot['plot_number'],
-                      $plotArea,
-                      $plot['area_sqyd'] !== null ? number_format((float) $plot['area_sqyd'], 2, '.', '') : '',
-                      $plotPrice,
-                      $priceSearch,
-                      $plotFacing,
-                      $plotStatusLabel,
-                  ], static fn(string $value): bool => $value !== ''));
-                  $plotLabel = 'Plot ' . $plot['plot_number'] . ', ' . $plotStatusLabel . ', ' . $plotArea . ', ' . $plotFacingLabel . ', ' . $plotPrice;
-                ?>
-                <button type="button" class="plot plot-<?= Security::escape($plotStatus) ?>" data-plot="<?= Security::escape((string) $plot['plot_number']) ?>" data-search="<?= Security::escape($plotSearch) ?>" data-facing="<?= Security::escape($plotFacing) ?>" data-status="<?= Security::escape($plotStatus) ?>" data-area="<?= Security::escape($plotArea) ?>" data-facing-label="<?= Security::escape($plotFacingLabel) ?>" data-rate="<?= Security::escape($plotRate) ?>" data-price="<?= Security::escape($plotPrice) ?>" data-status-label="<?= Security::escape($plotStatusLabel) ?>" aria-label="<?= Security::escape($plotLabel) ?>">
-                  <strong>Plot <?= Security::escape((string) $plot['plot_number']) ?></strong>
-                  <small class="plot-status"><?= Security::escape($plotStatusLabel) ?></small>
-                  <span class="plot-area"><?= Security::escape($plotArea) ?></span>
-                  <span class="plot-facing"><?= Security::escape($plotFacingLabel) ?></span>
-                  <span class="plot-price"><?= Security::escape($plotPrice) ?></span>
-                </button>
-              <?php endforeach; ?>
-            </div>
+            <?php
+              $plotMapPlots = $content['plots'];
+              $plotMapShowPlan = true;
+              include __DIR__ . '/includes/plot-map-svg.php';
+            ?>
           </div>
           <div class="available-plots">
             <h3>Available plots</h3>
@@ -474,10 +394,13 @@ $canonicalUrl = $app['url'] !== '' ? $app['url'] . '/' : '';
             <h3 id="plot-dialog-title" data-plot-dialog-title></h3>
             <p class="plot-dialog-status" data-plot-dialog-status></p>
             <dl>
+              <div><dt>Project</dt><dd data-plot-dialog-project></dd></div>
+              <div><dt>Dimensions</dt><dd data-plot-dialog-dimensions></dd></div>
               <div><dt>Area</dt><dd data-plot-dialog-area></dd></div>
               <div><dt>Facing</dt><dd data-plot-dialog-facing></dd></div>
               <div><dt>Rate</dt><dd data-plot-dialog-rate></dd></div>
               <div><dt>Total price</dt><dd data-plot-dialog-price></dd></div>
+              <div><dt>Position</dt><dd data-plot-dialog-position></dd></div>
             </dl>
             <a class="button button-dark" href="#contact" data-enquire-plot="">Enquire about this plot</a>
           </dialog>

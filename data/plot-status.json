@@ -1,0 +1,942 @@
+{
+  "1": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "2": {
+    "status": null,
+    "reason": "Low OCR confidence; manual review required."
+  },
+  "3": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "4": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "5": {
+    "status": null,
+    "reason": "Low OCR confidence; manual review required."
+  },
+  "6": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "7": {
+    "status": null,
+    "reason": "Low OCR confidence; manual review required."
+  },
+  "8": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "9": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "10": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "11": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "12": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "13": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "14": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "15": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "16": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "17": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "18": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "19": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "20": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "21": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "22": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "23": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "24": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "25": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "26": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "27": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "28": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "29": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "30": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "31": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "32": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "33": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "34": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "35": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "36": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "37": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "38": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "39": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "40": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "41": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "42": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "43": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "44": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "45": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "46": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "47": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "48": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "49": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "50": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "51": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "52": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "53": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "54": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "55": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "56": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "57": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "58": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "59": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "60": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "61": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "62": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "63": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "64": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "65": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "66": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "67": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "68": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "69": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "70": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "71": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "72": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "73": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "74": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "75": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "76": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "77": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "78": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "79": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "80": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "81": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "82": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "83": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "84": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "85": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "86": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "87": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "88": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "89": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "90": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "91": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "92": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "93": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "94": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "95": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "96": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "97": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "98": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "99": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "100": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "101": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "102": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "103": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "104": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "105": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "106": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "107": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "108": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "109": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "110": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "111": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "112": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "113": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "114": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "115": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "116": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "117": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "118": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "119": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "120": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "121": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "122": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "123": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "124": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "125": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "126": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "127": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "128": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "129": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "130": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "131": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "132": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "133": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "134": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "135": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "136": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "137": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "138": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "139": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "140": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "141": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "142": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "143": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "144": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "145": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "146": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "147": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "148": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "149": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "150": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "151": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "152": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "153": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "154": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "155": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "156": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "157": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "158": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "159": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "160": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "161": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "162": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "163": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "164": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "165": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "166": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "167": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "168": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "169": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "170": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "171": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "172": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "173": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "174": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "175": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "176": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "177": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "178": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "179": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "180": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "181": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "182": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "183": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "184": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "185": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "186": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "187": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "188": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "189": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "190": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "191": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "192": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "193": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "194": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "195": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "196": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "197": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "198": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "199": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "200": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "201": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "202": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "203": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "204": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "205": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "206": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "207": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "208": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "209": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "210": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "211": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "212": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "213": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "214": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "215": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "216": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "217": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "218": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "219": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "220": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "221": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "222": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "223": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "224": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "225": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "226": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "227": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "228": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "229": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "230": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "231": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "232": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "233": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "234": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  },
+  "235": {
+    "status": null,
+    "reason": "No uniquely identified clean-image polygon; manual review required."
+  }
+}

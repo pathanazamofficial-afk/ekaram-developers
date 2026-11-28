@@ -2,8 +2,9 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../../app/bootstrap.php';
+require_once __DIR__ . '/_layout.php';
 Security::startSession();
-Auth::requireAdminPage();
+$admin = Auth::requireAdminPage();
 
 $timezone = new DateTimeZone(appConfig()['timezone']);
 $today = new DateTimeImmutable('today', $timezone);
@@ -98,19 +99,7 @@ if (($_GET['export'] ?? '') === 'csv') {
     exit;
 }
 ?>
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Reports | EK Aram Developers</title>
-  <link rel="stylesheet" href="/assets/css/style.css">
-  <link rel="stylesheet" href="/assets/css/admin.css">
-</head>
-<body class="admin-page">
-  <header class="admin-header"><a class="brand admin-brand" href="/admin/index.php"><span class="brand-mark">EA</span><span><strong>EK ARAM</strong><small>DEVELOPERS</small></span></a><a class="button button-outline" href="/admin/index.php">Dashboard</a></header>
-  <main class="admin-content">
-    <div class="admin-title"><div><p class="section-kicker">Operations</p><h1>Reports</h1></div></div>
+<?php adminPageStart($admin, 'Reports', 'reports', [['label' => 'Operations & Finance'], ['label' => 'Reports']]); ?>
     <form class="report-filter" method="get">
       <label>Report<select name="type"><?php foreach ($reports as $key => $option): ?><option value="<?= Security::escape($key) ?>" <?= $reportType === $key ? 'selected' : '' ?>><?= Security::escape($option['label']) ?></option><?php endforeach; ?></select></label>
       <label>From date<input type="date" name="from" value="<?= Security::escape($fromInput) ?>" required></label>
@@ -126,6 +115,4 @@ if (($_GET['export'] ?? '') === 'csv') {
       <?php if (!$rows): ?><tr><td colspan="<?= count($report['columns']) ?>">No records in this range.</td></tr><?php endif; ?>
       </tbody></table></div>
     </section>
-  </main>
-</body>
-</html>
+<?php adminPageEnd(); ?>

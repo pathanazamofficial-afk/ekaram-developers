@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../../app/bootstrap.php';
+Security::startSession();
 ?>
 <!doctype html>
 <html lang="en">
@@ -17,9 +18,15 @@ require_once __DIR__ . '/../../app/bootstrap.php';
     <a class="brand admin-brand" href="/"><span class="brand-mark">EA</span><span><strong>EK ARAM</strong><small>DEVELOPERS</small></span></a>
     <p class="section-kicker">Marketing Associate Portal</p>
     <h1>Password help</h1>
-    <p>Password resets are handled by the administrator. Contact the project team from your registered mobile number. Do not email Aadhaar, PAN, or bank details.</p>
-    <a class="button button-dark" href="mailto:ekaram.developers@gmail.com?subject=Marketing%20Associate%20Password%20Reset">Contact administrator</a>
+    <p>Submit a reset request using your Login ID. An administrator must review it before your password can be reset.</p>
+    <form class="admin-form" data-associate-reset-request action="/api/marketing-associates/password-reset-request.php" method="post">
+      <input type="hidden" name="csrf_token" value="<?= Security::escape(Security::csrfToken()) ?>">
+      <label>Login ID<input name="login_id" required maxlength="64" autocomplete="username"></label>
+      <button class="button button-dark" type="submit">Request password reset</button>
+      <p class="form-status" data-request-status role="status" aria-live="polite"></p>
+    </form>
     <p><a href="/marketing-associate/login.php">Return to Login</a></p>
   </main>
+  <script src="/assets/js/associate-password.js" defer></script>
 </body>
 </html>

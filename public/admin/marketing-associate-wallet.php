@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../../app/bootstrap.php';
+require_once __DIR__ . '/_layout.php';
 Security::startSession();
 $admin = Auth::requireAdminPage();
 $pdo = Database::connection();
@@ -103,24 +104,7 @@ if ($selectedId !== false && $selectedId !== null) {
     }
 }
 ?>
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex, nofollow">
-  <title>Marketing Associate Wallets | Admin | EK Aram Developers</title>
-  <link rel="stylesheet" href="/assets/css/style.css">
-  <link rel="stylesheet" href="/assets/css/admin.css">
-</head>
-<body class="admin-page">
-  <header class="admin-header">
-    <a class="brand admin-brand" href="/admin/index.php"><span class="brand-mark">EA</span><span><strong>EK ARAM</strong><small>DEVELOPERS</small></span></a>
-    <nav class="admin-user" aria-label="Admin navigation"><a href="/admin/index.php">Dashboard</a><a href="/admin/marketing-associates.php">Marketing Associates</a><a href="/">Website</a></nav>
-  </header>
-  <main class="admin-content">
-    <div class="admin-title"><div><p class="section-kicker">Administration</p><h1>Marketing Associate Wallets</h1></div><a class="button button-dark" href="/admin/marketing-associate-withdrawals.php">Withdrawal Requests</a></div>
-    <p class="admin-message" role="status" aria-live="polite"></p>
+<?php adminPageStart($admin, 'Associate Wallet Management', 'associate-wallets', [['label' => 'Marketing Associates'], ['label' => 'Wallet Management']]); ?>
     <section class="admin-section">
       <h2>Search associates</h2>
       <form class="customer-search" method="get" action="/admin/marketing-associate-wallet.php">
@@ -198,7 +182,4 @@ if ($selectedId !== false && $selectedId !== null) {
     <?php elseif ($selectedId !== false && $selectedId !== null): ?>
       <section class="admin-section"><p class="empty-state">Marketing Associate not found.</p></section>
     <?php endif; ?>
-  </main>
-  <script src="/assets/js/admin.js" defer></script>
-</body>
-</html>
+<?php adminPageEnd(); ?>

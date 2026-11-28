@@ -4,3 +4,5 @@
 /storage/cache/*
 /storage/tmp/*
 /storage/uploads/*
+/data/.plot-calibration.lock
+__pycache__/

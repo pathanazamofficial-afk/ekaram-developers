@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../../app/bootstrap.php';
+require_once __DIR__ . '/_layout.php';
 Security::startSession();
 $admin = Auth::requireAdminPage();
 $pdo = Database::connection();
@@ -133,23 +134,7 @@ if (($_GET['export'] ?? '') === 'csv') {
 
 $csrfToken = Security::csrfToken();
 ?>
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex, nofollow">
-  <title>Commission reports | EK Aram Developers</title>
-  <link rel="stylesheet" href="/assets/css/style.css">
-  <link rel="stylesheet" href="/assets/css/admin.css">
-</head>
-<body class="admin-page">
-  <header class="admin-header">
-    <a class="brand admin-brand" href="/admin/index.php"><span class="brand-mark">EA</span><span><strong>EK ARAM</strong><small>DEVELOPERS</small></span></a>
-    <span><?= Security::escape($admin['full_name']) ?> · Admin</span>
-  </header>
-  <main class="admin-content">
-    <div class="admin-title"><div><p class="section-kicker">Finance and performance</p><h1>Commission reports</h1></div><a class="button button-dark" href="/admin/index.php">Back to dashboard</a></div>
+<?php adminPageStart($admin, 'Commission Reports', 'commission-report', [['label' => 'Operations & Finance', 'href' => '/admin/commission-rules.php'], ['label' => 'Commission Reports']], '/admin/commission-rules.php'); ?>
     <section class="admin-section">
       <form class="admin-form admin-grid" method="get">
         <label>From date<input type="date" name="from" value="<?= Security::escape($from) ?>"></label>
@@ -180,9 +165,7 @@ $csrfToken = Security::csrfToken();
       <?php if (!$rows): ?><tr><td colspan="11">No matching commission batches.</td></tr><?php endif; ?>
       </tbody></table></div>
     </section>
-  </main>
-</body>
-</html>
+<?php adminPageEnd(); ?>
 <?php
 function validDate(string $value): bool
 {

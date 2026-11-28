@@ -2,8 +2,9 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../../app/bootstrap.php';
+require_once __DIR__ . '/_layout.php';
 Security::startSession();
-Auth::requireAdminPage();
+$admin = Auth::requireAdminPage();
 $pdo = Database::connection();
 $csrfToken = Security::csrfToken();
 $search = trim((string) ($_GET['search'] ?? ''));
@@ -57,24 +58,7 @@ $historyStatement = $pdo->prepare(
      WHERE history.withdrawal_id = :withdrawal_id ORDER BY history.id DESC'
 );
 ?>
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex, nofollow">
-  <title>Marketing Associate Withdrawal Requests | Admin | EK Aram Developers</title>
-  <link rel="stylesheet" href="/assets/css/style.css">
-  <link rel="stylesheet" href="/assets/css/admin.css">
-</head>
-<body class="admin-page">
-  <header class="admin-header">
-    <a class="brand admin-brand" href="/admin/index.php"><span class="brand-mark">EA</span><span><strong>EK ARAM</strong><small>DEVELOPERS</small></span></a>
-    <nav class="admin-user" aria-label="Admin navigation"><a href="/admin/index.php">Dashboard</a><a href="/admin/marketing-associate-wallet.php">Wallets</a><a href="/admin/marketing-associates.php">Marketing Associates</a></nav>
-  </header>
-  <main class="admin-content">
-    <div class="admin-title"><div><p class="section-kicker">Administration</p><h1>Withdrawal Requests</h1></div><a class="button button-dark" href="/admin/marketing-associate-wallet.php">Wallet Management</a></div>
-    <p class="admin-message" role="status" aria-live="polite"></p>
+<?php adminPageStart($admin, 'Withdrawal Requests', 'withdrawals', [['label' => 'Operations & Finance'], ['label' => 'Withdrawals']]); ?>
     <section class="admin-section">
       <h2>Marketing Associate withdrawals</h2>
       <p>Bank transfers are processed manually by an administrator. A request reserves funds until it is rejected or paid.</p>
@@ -149,8 +133,4 @@ $historyStatement = $pdo->prepare(
         <?php if (!$withdrawals): ?><p class="empty-state">No withdrawal requests match these filters.</p><?php endif; ?>
       </div>
     </section>
-  </main>
-  <script src="/assets/js/admin.js" defer></script>
-  <script src="/assets/js/withdrawals.js" defer></script>
-</body>
-</html>
+<?php adminPageEnd(['/assets/js/admin.js', '/assets/js/withdrawals.js']); ?>

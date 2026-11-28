@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../app/bootstrap.php';
 Security::startSession();
+header('Cache-Control: no-store, private');
+header('Pragma: no-cache');
 
 $error = '';
 $statusCode = 200;
@@ -49,22 +51,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error = 'Too many attempts. Try again later.';
             $statusCode = 429;
         } elseif ($identity !== '' && mb_strlen($identity) <= 190 && strlen($password) <= 200) {
-            $phoneIdentity = preg_match('/^[6-9][0-9]{9}$/', $identity)
-                ? '+91' . $identity
-                : $identity;
-            $statement = $pdo->prepare(
-                "SELECT u.id, u.password_hash, u.account_status, u.full_name,
-                        ma.approval_status, ma.designation_code,
-                        r.code AS role_code
-                 FROM users u
-                 JOIN roles r ON r.id = u.role_id
-                 JOIN marketing_associates ma ON ma.user_id = u.id
-                 WHERE (u.phone = :identity_phone OR u.email = :identity_email)
-                   AND r.code = 'marketing_associate'
-                 LIMIT 1"
-            );
-            $statement->execute(['identity_phone' => $phoneIdentity, 'identity_email' => $identity]);
-            $associate = $statement->fetch();
+            $associate = MarketingAssociateAccountService::findByLoginIdentity($pdo, $identity);
 
             if ($associate !== false && password_verify($password, $associate['password_hash'])) {
                 if ($associate['approval_status'] === 'approved'
@@ -75,6 +62,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     session_regenerate_id(true);
                     $_SESSION['user_id'] = (int) $associate['id'];
                     $_SESSION['role_code'] = 'marketing_associate';
+                    $_SESSION['session_version'] = (int) $associate['session_version'];
                     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
                     $pdo->prepare('UPDATE users SET last_login_at = UTC_TIMESTAMP() WHERE id = :id')
                         ->execute(['id' => (int) $associate['id']]);
@@ -86,7 +74,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         'entity_id' => (int) $associate['id'],
                         'ip' => $ip !== '' ? $ip : null,
                     ]);
-                    header('Location: /marketing-associate/index.php', true, 303);
+                    $destination = (bool) $associate['must_change_password']
+                        ? '/marketing-associate/change-password.php'
+                        : '/marketing-associate/index.php';
+                    header('Location: ' . $destination, true, 303);
                     exit;
                 }
 
@@ -107,7 +98,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'ip' => $ip !== '' ? $ip : null,
                 ]);
             } else {
-                $error = 'Invalid email/contact number or password.';
+                $error = 'Invalid Login ID, email, mobile number or password.';
                 $statusCode = 401;
                 $pdo->prepare(
                     "INSERT INTO audit_logs (action, entity_type, ip_address)
@@ -115,7 +106,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 )->execute(['ip' => $ip !== '' ? $ip : null]);
             }
         } else {
-            $error = 'Enter your email or contact number and password.';
+            $error = 'Enter your Login ID, email or mobile number and password.';
             $statusCode = 422;
         }
     }
@@ -140,7 +131,7 @@ http_response_code($statusCode);
     <?php if ($error !== ''): ?><p class="admin-alert" role="alert"><?= Security::escape($error) ?></p><?php endif; ?>
     <form method="post" class="admin-form">
       <input type="hidden" name="csrf_token" value="<?= Security::escape(Security::csrfToken()) ?>">
-      <label>Email or Contact Number<input name="identity" type="text" maxlength="190" autocomplete="username" required></label>
+      <label>Login ID, mobile number or email<input name="identity" type="text" maxlength="190" autocomplete="username" required></label>
       <label>Password<input name="password" type="password" maxlength="200" autocomplete="current-password" required></label>
       <button class="button button-dark" type="submit">Login</button>
     </form>

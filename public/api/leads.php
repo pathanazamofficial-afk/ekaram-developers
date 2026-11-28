@@ -94,7 +94,7 @@ if ($formType === 'site_visit') {
         Response::json(['success' => false, 'message' => 'Choose a valid future visit date and time'], 422);
     }
     $visitStartUtc = $localStart->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
-    $visitEndUtc = $localStart->modify('+1 hour')->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
+    $visitEndUtc = $localStart->modify('+2 hours')->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
     $visitNotes = json_encode([
         'visitor_count' => $visitorCount,
         'reference_name' => $referenceName !== '' ? $referenceName : null,

@@ -1,0 +1,20 @@
+{
+  "method": "color",
+  "image": "public/layout.jpg",
+  "plots_csv": "data/plots.csv",
+  "output": "data/plot-shapes.json",
+  "report": "data/plot-extraction-report.json",
+  "debug_image": "tools/debug.png",
+  "hsv_lower": [15, 15, 240],
+  "hsv_upper": [45, 115, 255],
+  "regions": [[170, 145, 920, 360], [65, 350, 400, 570]],
+  "min_area": 12,
+  "max_area": 2200,
+  "close_kernel": 1,
+  "erode_kernel": 1,
+  "approx_epsilon": 0.02,
+  "ocr_scale": 5,
+  "ocr_psm": 7,
+  "low_confidence": 0.7,
+  "tesseract_cmd": ""
+}
