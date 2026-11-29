@@ -75,7 +75,7 @@ associatePageStart($associate, $associateProfile, 'Plot Availability', 'plots', 
       <div><dt>Dimensions</dt><dd data-map-detail-dimensions>Not selected</dd></div>
       <div><dt>Area</dt><dd data-map-detail-area>Not selected</dd></div>
       <div><dt>Facing</dt><dd data-map-detail-facing>Not selected</dd></div>
-      <div><dt>Live status</dt><dd data-map-detail-status>Not selected</dd></div>
+      <div><dt>Live status</dt><dd><span class="plot-status-indicator" data-map-detail-status>Not selected</span></dd></div>
       <div><dt>Rate</dt><dd data-map-detail-rate>Not selected</dd></div>
       <div><dt>Total price</dt><dd data-map-detail-price>Not selected</dd></div>
       <div><dt>Position</dt><dd data-map-detail-position>Not selected</dd></div>

@@ -32,7 +32,7 @@ adminPageStart($admin, 'Dashboard', 'dashboard', [['label' => 'Overview']]);
   <div class="admin-stat-grid">
     <div><strong data-plot-total><?= array_sum($plotCounts) ?></strong><span>Total plots</span></div>
     <?php foreach (PlotStatus::LABELS as $status => $label): ?>
-      <div><strong data-plot-count="<?= Security::escape($status) ?>"><?= $plotCounts[$status] ?></strong><span><?= Security::escape($label) ?></span></div>
+      <div class="plot-status-stat" data-plot-status-color="<?= Security::escape($status) ?>"><strong data-plot-count="<?= Security::escape($status) ?>"><?= $plotCounts[$status] ?></strong><span><?= Security::escape($label) ?></span></div>
     <?php endforeach; ?>
   </div>
 </section>
@@ -47,7 +47,7 @@ adminPageStart($admin, 'Dashboard', 'dashboard', [['label' => 'Overview']]);
       'pending_withdrawals' => 'Withdrawal requests',
       'published_projects' => 'Published projects',
   ] as $key => $label): ?>
-    <div><strong <?= $key === 'available_plots' ? 'data-plot-count="available"' : '' ?>><?= (int) $stats[$key] ?></strong><span><?= Security::escape($label) ?></span></div>
+    <div <?= $key === 'available_plots' ? 'class="plot-status-stat" data-plot-status-color="available"' : '' ?>><strong <?= $key === 'available_plots' ? 'data-plot-count="available"' : '' ?>><?= (int) $stats[$key] ?></strong><span><?= Security::escape($label) ?></span></div>
   <?php endforeach; ?>
 </section>
 <section class="admin-section">

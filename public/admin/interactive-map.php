@@ -105,7 +105,7 @@ unset($plot);
         <div><dt>Area</dt><dd data-map-detail-area>Not selected</dd></div>
         <div><dt>Facing</dt><dd data-map-detail-facing>Not selected</dd></div>
         <div><dt>Current price</dt><dd data-map-detail-price>Not selected</dd></div>
-        <div><dt>Live status</dt><dd data-map-detail-status>Not selected</dd></div>
+        <div><dt>Live status</dt><dd><span class="plot-status-indicator" data-map-detail-status>Not selected</span></dd></div>
         <div><dt>Position</dt><dd data-map-detail-position>Not selected</dd></div>
         <div><dt>Customer</dt><dd data-map-detail-customer>Not recorded</dd></div>
         <div><dt>Customer mobile</dt><dd data-map-detail-phone>Not recorded</dd></div>

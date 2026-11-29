@@ -396,7 +396,7 @@ $canonicalUrl = $app['url'] !== '' ? $app['url'] . '/' : '';
             <button type="button" class="plot-dialog-close" data-plot-dialog-close aria-label="Close plot details">×</button>
             <p class="section-kicker">Plot details</p>
             <h3 id="plot-dialog-title" data-plot-dialog-title></h3>
-            <p class="plot-dialog-status" data-plot-dialog-status></p>
+            <p><span class="plot-dialog-status plot-status-indicator" data-plot-dialog-status></span></p>
             <dl>
               <div><dt>Project</dt><dd data-plot-dialog-project></dd></div>
               <div><dt>Dimensions</dt><dd data-plot-dialog-dimensions></dd></div>

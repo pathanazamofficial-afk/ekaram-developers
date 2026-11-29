@@ -55,6 +55,8 @@
 .admin-stat-grid > div { display: grid; gap: 5px; padding: 18px; background: var(--white); border: 1px solid var(--line); }
 .admin-stat-grid strong { font: 600 28px/1.1 "Playfair Display", serif; }
 .admin-stat-grid span, .notification-row small { color: var(--muted); font-size: 12px; }
+.admin-stat-grid > .plot-status-stat { background: var(--plot-status-color); color: var(--plot-status-text); }
+.admin-stat-grid > .plot-status-stat span { color: inherit; }
 .notification-row { padding: 15px; }
 .admin-success-notice { display: inline-block; padding: 10px 14px; border: 1px solid #9ec9aa; background: #e8f5eb; color: #245c32; font-size: 14px; }
 .notification-row p { margin: 8px 0; }

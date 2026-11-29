@@ -217,7 +217,7 @@ Eligible designated associates can create one-time, seven-day registration invit
 
 ### 5.2 Concurrency and Reservations
 
-Temporary reservations expire 10 hours after creation.
+Admin-created bookings mark plots Booked without an expiry. Associate booking requests do not change plot status; an administrator reviews them.
 
 All plot reservation and booking confirmation operations must use database transactions.
 
@@ -225,7 +225,7 @@ Use a row lock on the plot record and/or a conditional update that requires an a
 
 No agent or public endpoint may confirm a booking or directly mark a plot sold. Only an admin-authorized workflow may create a confirmed/sold state.
 
-Expired reservations are released by the CLI expiry task and opportunistically when an associate requests a new reservation on a plot whose previous reservation has expired. Configure the CLI task as a Hostinger cron job.
+Plot statuses are not automatically released based on time. Remove any legacy reservation-expiry scheduler when deploying the permanent-booking release; historical expiry timestamps remain unchanged.
 
 ### 5.3 Financial Rules
 
@@ -355,7 +355,7 @@ Public APIs must:
 
 ## 8. Remaining Production Work and Business Decisions
 
-The local application includes public content/forms, admin content management, unified Marketing Associate registration/approval/login, Admin-assigned designations and reporting, team dashboards, lead ownership history, associate booking and site-visit requests, 10-hour reservations, admin booking confirmation, versioned collection-based commission rules, verified collection and milestone workflows, commission batch review and wallet credits, filtered commission reports, withdrawal review/payout, notifications, and audit records. Production completion still requires:
+The local application includes public content/forms, admin content management, unified Marketing Associate registration/approval/login, Admin-assigned designations and reporting, team dashboards, lead ownership history, associate booking and site-visit requests, permanent admin bookings, admin booking confirmation, versioned collection-based commission rules, verified collection and milestone workflows, commission batch review and wallet credits, filtered commission reports, withdrawal review/payout, notifications, and audit records. Production completion still requires:
 
 1. Select an OTP/SMS provider and define resend, recovery, and account-lockout policies; OTP storage exists but OTP login/password reset are not implemented.
 2. Define receipt evidence and payment reconciliation requirements; there is no payment gateway or bank reconciliation integration.

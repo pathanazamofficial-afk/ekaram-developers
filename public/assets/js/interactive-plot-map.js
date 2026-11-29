@@ -35,6 +35,13 @@ if (mapSection) {
     if (input) input.value = value;
   }
 
+  function updateSelectedStatus(plot) {
+    const status = mapSection.querySelector("[data-map-detail-status]");
+    if (!status) return;
+    status.textContent = plot.dataset.statusLabel;
+    status.dataset.plotStatusColor = plot.dataset.status;
+  }
+
   function updatePreview() {
     if (!selectedPlot || !form) return;
     const x = Number(form.elements.namedItem("x").value);
@@ -76,7 +83,7 @@ if (mapSection) {
     plot.classList.add("is-selected");
     setText("[data-map-detail-title]", `Plot ${plot.dataset.plot}`);
     setText("[data-map-detail-project]", plot.dataset.projectName);
-    setText("[data-map-detail-status]", plot.dataset.statusLabel);
+    updateSelectedStatus(plot);
     setText("[data-map-detail-dimensions]", plot.dataset.dimensions);
     setText("[data-map-detail-area]", plot.dataset.area);
     setText("[data-map-detail-facing]", plot.dataset.facingLabel);
@@ -132,7 +139,7 @@ if (mapSection) {
 
   window.addEventListener("plot-status-updated", () => {
     filterPlots();
-    if (selectedPlot) setText("[data-map-detail-status]", selectedPlot.dataset.statusLabel);
+    if (selectedPlot) updateSelectedStatus(selectedPlot);
   });
 
   mapSection.addEventListener("click", (event) => {

@@ -99,8 +99,14 @@ a { color: inherit; text-decoration: none; }
 .plot-copy > p:not(.section-kicker) { color: var(--muted); line-height: 1.7; }
 .plot-statuses { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 28px; font-size: 12px; }
 .plot-statuses span { display: flex; align-items: center; gap: 7px; }
-.plot-statuses i { width: 10px; height: 10px; border-radius: 50%; }
-.status-available { background: #fff8e7; border: 1px solid #b2a57f; }.status-recent_agreement { background: #e5f1fb; border: 1px solid #9db8ce; }.status-reserved { background: #d2a94c; }.status-booked { background: #f3c7d0; }.status-sold { background: #4d806b; }.status-blocked { background: #59615e; }
+.plot-statuses i { width: 10px; height: 10px; border: 1px solid rgba(0,0,0,.3); border-radius: 50%; background: var(--plot-status-color); }
+.status-available, [data-plot-status-color="available"] { --plot-status-color: #FFF1CC; --plot-status-text: #17251f; }
+.status-blocked, [data-plot-status-color="blocked"] { --plot-status-color: #4A4A4A; --plot-status-text: #fff; }
+.status-recent_agreement, .status-agreement-completed, [data-plot-status-color="recent_agreement"] { --plot-status-color: #ADD8E6; --plot-status-text: #17251f; }
+.status-sold, [data-plot-status-color="sold"] { --plot-status-color: #28A745; --plot-status-text: #17251f; }
+.status-booked, [data-plot-status-color="booked"] { --plot-status-color: #7C3AED; --plot-status-text: #fff; }
+.status-reserved, [data-plot-status-color="reserved"] { --plot-status-color: #FFD54F; --plot-status-text: #17251f; }
+.plot-status-indicator[data-plot-status-color] { display: inline-block; padding: 4px 8px; background: var(--plot-status-color); color: var(--plot-status-text); }
 .plot-filter-controls { display: grid; grid-template-columns: minmax(240px, 1fr) repeat(2, minmax(180px, .65fr)) auto auto; align-items: end; gap: 14px; margin: 20px 0 8px; padding: 18px; background: rgba(255,255,255,.72); border: 1px solid var(--line); }
 .plot-filter-controls label { display: grid; gap: 7px; color: var(--ink); font-size: 11px; font-weight: 700; letter-spacing: .04em; }
 .plot-filter-controls input, .plot-filter-controls select { width: 100%; min-height: 44px; padding: 9px 12px; border: 1px solid var(--line); background: #fff; color: var(--ink); font: inherit; }
@@ -117,13 +123,7 @@ a { color: inherit; text-decoration: none; }
 .plot .plot-area { font-size: 10px; }
 .plot .plot-facing { font-size: 9px; font-weight: 700; }
 .plot .plot-price { margin-top: 5px; font-size: 10px; font-weight: 700; }
-.plot-available { background: #fff8e7; }
-.plot-available:hover { background: #f7efd9; }
-.plot-recent_agreement { background: #e5f1fb; }
-.plot-reserved { background: #eadbaa; }
-.plot-agreement, .plot-booked { background: #f3c7d0; }
-.plot-sold { background: #4d806b; color: #fff; }
-.plot-blocked { background: #c3c8c5; }
+.plot:not(.map-plot)[class*="status-"] { background: var(--plot-status-color); color: var(--plot-status-text); }
 .empty-state { padding: 20px; color: var(--muted); }
 
 .location { background: var(--white); }
@@ -507,25 +507,12 @@ a { color: inherit; text-decoration: none; }
 .map-plot:hover .map-plot-shape, .map-plot:focus .map-plot-shape { stroke: #172f25; stroke-width: 2; }
 .map-plot-resize-handle { display: none; fill: #fff; stroke: #18332d; stroke-width: 6; cursor: nwse-resize; }
 .map-plot.is-selected .map-plot-resize-handle { display: block; }
-.map-plot-number { fill: #fff; font: 700 25px sans-serif; paint-order: stroke; stroke: rgba(0,0,0,.24); stroke-width: 2px; pointer-events: none; }
-.status-available .map-plot-shape { fill: #348a58; }
-.status-reserved .map-plot-shape { fill: #e18b22; }
-.status-booked .map-plot-shape { fill: #c8414e; }
-.status-recent_agreement .map-plot-shape { fill: #347fbd; }
-.status-sold .map-plot-shape { fill: #774a9e; }
-.map-color-agreement-completed .map-plot-shape { fill: #347fbd; }
-.status-blocked .map-plot-shape { fill: #7e8581; }
+.map-plot-number { fill: var(--plot-status-text); font: 700 25px sans-serif; pointer-events: none; }
+.map-plot .map-plot-shape { fill: var(--plot-status-color); }
 .map-site-visit-indicator { fill: #f3cf36; stroke: #263d31; stroke-width: 4; pointer-events: none; }
-.plot-statuses-expanded .status-available { background: #348a58; }
-.plot-statuses-expanded .status-reserved { background: #e18b22; }
-.plot-statuses-expanded .status-booked, .plot-statuses-expanded .status-agreement { background: #c8414e; }
-.plot-statuses-expanded .status-recent_agreement { background: #347fbd; }
-.plot-statuses-expanded .status-sold { background: #774a9e; }
-.plot-statuses-expanded .status-agreement-completed { background: #347fbd; }
-.plot-statuses-expanded .status-blocked { background: #7e8581; }
 .plot-map-legend-note { display: flex; flex-wrap: wrap; gap: 14px; margin: 10px 0; color: var(--muted); font-size: 12px; }
 .plot-map-legend-note span { display: inline-flex; align-items: center; gap: 7px; }
-.plot-map-legend-note i { width: 18px; height: 12px; display: inline-block; border: 1px dashed #263d31; background: #348a58; }
+.plot-map-legend-note i { width: 18px; height: 12px; display: inline-block; border: 1px dashed #263d31; background: #FFF1CC; }
 .plot-map-legend-note .site-visit-key { width: 12px; height: 12px; border: 2px solid #263d31; border-radius: 50%; background: #f3cf36; }
 .map-admin-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 360px); gap: 20px; align-items: start; }
 .map-admin-details { position: sticky; top: 16px; padding: 20px; background: #fff; border: 1px solid var(--line); }

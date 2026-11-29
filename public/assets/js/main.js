@@ -65,7 +65,9 @@ plotBoard?.addEventListener("click", (event) => {
 
   plotDialog.querySelector("[data-plot-dialog-title]").textContent = `Plot ${plot.dataset.plot}`;
   plotDialog.dataset.plotId = plot.dataset.plotId;
-  plotDialog.querySelector("[data-plot-dialog-status]").textContent = plot.dataset.statusLabel;
+  const status = plotDialog.querySelector("[data-plot-dialog-status]");
+  status.textContent = plot.dataset.statusLabel;
+  status.dataset.plotStatusColor = plot.dataset.status;
   plotDialog.querySelector("[data-plot-dialog-project]").textContent = plot.dataset.projectName;
   plotDialog.querySelector("[data-plot-dialog-dimensions]").textContent = plot.dataset.dimensions || "Not specified";
   plotDialog.querySelector("[data-plot-dialog-area]").textContent = plot.dataset.area;
@@ -86,7 +88,9 @@ window.addEventListener("plot-status-updated", () => {
   if (!plotDialog?.open) return;
   const plot = plotCards.find((item) => item.dataset.plotId === plotDialog.dataset.plotId);
   if (!plot) return;
-  plotDialog.querySelector("[data-plot-dialog-status]").textContent = plot.dataset.statusLabel;
+  const status = plotDialog.querySelector("[data-plot-dialog-status]");
+  status.textContent = plot.dataset.statusLabel;
+  status.dataset.plotStatusColor = plot.dataset.status;
   plotDialog.querySelector("[data-enquire-plot]").hidden = plot.dataset.status !== "available";
 });
 

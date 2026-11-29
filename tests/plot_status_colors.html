@@ -1,0 +1,113 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Plot status colour checks</title>
+<link rel="stylesheet" href="../public/assets/css/style.css">
+<link rel="stylesheet" href="../public/assets/css/admin.css">
+<div class="plot-statuses" id="legend"></div>
+<div class="admin-stat-grid" id="stats"></div>
+<section data-interactive-plot-map>
+  <div data-map-viewport data-plot-board data-live-plot-sync="public">
+    <svg data-project-layout-map>
+      <g class="plot map-plot plot-available status-available map-color-available"
+         data-map-plot data-plot-id="1" data-plot="1" data-status="available"
+         data-status-label="Available" data-search="1 Available" data-facing=""
+         data-area="100" data-facing-label="North" data-dimensions="10 x 10"
+         data-position="pending" data-position-source="Test" data-project-name="Test"
+         data-rate="100" data-price="10000">
+        <polygon class="map-plot-shape" points="0,0 100,0 100,100 0,100"></polygon>
+        <text class="map-plot-number" x="30" y="30">1</text>
+      </g>
+    </svg>
+  </div>
+  <span class="plot-status-indicator" data-map-detail-status>Not selected</span>
+</section>
+<dialog data-plot-dialog>
+  <span data-plot-dialog-title></span>
+  <span class="plot-status-indicator" data-plot-dialog-status></span>
+  <span data-plot-dialog-project></span><span data-plot-dialog-dimensions></span>
+  <span data-plot-dialog-area></span><span data-plot-dialog-facing></span>
+  <span data-plot-dialog-rate></span><span data-plot-dialog-price></span>
+  <span data-plot-dialog-position></span><a data-enquire-plot></a>
+</dialog>
+<script>
+  window.addEventListener("error", (event) => {
+    document.body.dataset.result = "failed";
+    document.body.dataset.error = event.message;
+  });
+  window.addEventListener("unhandledrejection", (event) => {
+    document.body.dataset.result = "failed";
+    document.body.dataset.error = String(event.reason);
+  });
+  document.body.dataset.visibility = document.visibilityState;
+  const statuses = [
+    ["available", "Available", "rgb(255, 241, 204)", "available"],
+    ["blocked", "Blocked", "rgb(74, 74, 74)", "blocked"],
+    ["recent_agreement", "Agreement Completed", "rgb(173, 216, 230)", "agreement-completed"],
+    ["sold", "Sold", "rgb(40, 167, 69)", "sold"],
+    ["booked", "Booked", "rgb(124, 58, 237)", "booked"],
+    ["reserved", "Booking Pending", "rgb(255, 213, 79)", "reserved"],
+  ];
+  let current = statuses[0];
+  for (const [status, label, , color] of statuses) {
+    const swatch = document.createElement("i");
+    swatch.className = `status-${color}`;
+    swatch.dataset.testStatus = status;
+    document.querySelector("#legend").append(swatch);
+    const stat = document.createElement("div");
+    stat.className = "plot-status-stat";
+    stat.dataset.plotStatusColor = status;
+    stat.append(document.createElement("span"));
+    document.querySelector("#stats").append(stat);
+  }
+  window.fetch = async () => ({
+    ok: true,
+    json: async () => ({
+      success: true, plots: [{ id: 1, status: current[0], label: current[1], color: current[3] }], counts: {},
+    }),
+  });
+</script>
+<script src="../public/assets/js/main.js"></script>
+<script src="../public/assets/js/interactive-plot-map.js"></script>
+<script src="../public/assets/js/live-plot-status.js"></script>
+<script>
+  const fail = (message) => { throw new Error(message); };
+  function luminance(rgb) {
+    const components = rgb.match(/\d+/g).slice(0, 3).map((value) => {
+      const channel = Number(value) / 255;
+      return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * components[0] + 0.7152 * components[1] + 0.0722 * components[2];
+  }
+  (async () => {
+    const plot = document.querySelector("[data-map-plot]");
+    const originalPoints = plot.querySelector(".map-plot-shape").getAttribute("points");
+    plot.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    for (const entry of statuses) {
+      current = entry;
+      const updated = new Promise((resolve) => window.addEventListener("plot-status-updated", resolve, { once: true }));
+      document.dispatchEvent(new Event("visibilitychange"));
+      await updated;
+      const [status, label, rgb] = entry;
+      const shape = getComputedStyle(plot.querySelector(".map-plot-shape")).fill;
+      const number = getComputedStyle(plot.querySelector(".map-plot-number")).fill;
+      const swatch = getComputedStyle(document.querySelector(`[data-test-status="${status}"]`)).backgroundColor;
+      const stat = getComputedStyle(document.querySelector(`.plot-status-stat[data-plot-status-color="${status}"]`)).backgroundColor;
+      const dialog = document.querySelector("[data-plot-dialog-status]");
+      const detail = document.querySelector("[data-map-detail-status]");
+      const foreground = luminance(number);
+      const background = luminance(shape);
+      const contrast = (Math.max(foreground, background) + 0.05) / (Math.min(foreground, background) + 0.05);
+      if (shape !== rgb || swatch !== rgb || stat !== rgb
+          || getComputedStyle(dialog).backgroundColor !== rgb || getComputedStyle(detail).backgroundColor !== rgb
+          || getComputedStyle(dialog).color !== number || getComputedStyle(detail).color !== number
+          || dialog.textContent !== label || detail.textContent !== label
+          || plot.querySelector(".map-plot-shape").getAttribute("points") !== originalPoints
+          || contrast < 4.5
+          || number !== (status === "blocked" || status === "booked" ? "rgb(255, 255, 255)" : "rgb(23, 37, 31)")) {
+        fail(`Unexpected colour or live status for ${status}`);
+      }
+    }
+    document.querySelector("[data-plot-dialog]").close();
+    document.body.dataset.result = "passed";
+  })();
+</script>

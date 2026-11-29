@@ -57,6 +57,8 @@ Admin mutation forms use `data-admin-form` and the shared `AdminDialogs` compone
 
 The six stored plot status codes are displayed as Available (`available`), Agreement Completed (`recent_agreement`), Booked (`booked`), Sold (`sold`), Booking Pending (`reserved`), and Blocked (`blocked`). This preserves the existing values without rewriting plot or agreement records. Admins can update an individual plot, including one with an active booking; an incompatible booking is cancelled only after explicit confirmation and its history is retained. The bulk status tool continues to reject plots with active bookings.
 
+Map shapes and status indicators use cream for Available, light blue for Agreement Completed, purple for Booked, green for Sold, yellow for Booking Pending, and dark gray for Blocked.
+
 Open public, admin and associate maps and the admin inventory dashboard refresh status data approximately every 15 seconds while visible. An on-page message warns if live updates fail; public feeds contain published projects only.
 
 Booking details support remarks, price changes, and confirmed transfers between plots in the same project. Price and plot changes are rejected if payment, agreement, or commission records exist; transfers also require an available destination and explicit confirmation. Customer contact information is edited on the linked customer page. These safeguards do not reverse payments or commissions.
@@ -113,6 +115,8 @@ unset password
 ```
 
 Replace the placeholders with the selected account ID and independently verified mailbox. Do not send passwords in chat or put them in command arguments. This explicit operation changes only the chosen administrator's password hash and session version and records an audit event. Once configured, that account signs in using its login ID; other existing admin accounts retain their previous sign-in method until individually configured. Admin Settings changes the ID or password after current-password verification and invalidates other sessions. Four-character passwords are permitted but carry a substantial brute-force risk; use a longer password where possible.
+
+If an administrator already has a login ID but no recovery address, an authorized server operator can enroll an independently verified mailbox with `php scripts/configure_admin_login.php --enroll-recovery ADMIN_ID VERIFIED_RECOVERY_EMAIL`. This does not change the login ID or password, invalidates outstanding reset tokens, and records an audit event. It refuses to replace an existing recovery address.
 
 For local Windows setup, the operator can use PowerShell instead:
 

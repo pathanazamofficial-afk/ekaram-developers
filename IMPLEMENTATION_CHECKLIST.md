@@ -13,14 +13,14 @@
 - [x] Added admin sign-in and project/specification/plot/amenity/gallery management screens
 - [x] Unified all team accounts under the Marketing Associate role, portal, and login
 - [x] Added lead assignment/status and follow-up workflows
-- [x] Added 10-hour plot reservation, admin confirmation/cancellation, and CLI expiry processing
+- [x] Added permanent admin bookings and admin confirmation/cancellation; legacy automatic expiry is disabled in the current code
 - [x] Added additive commission/lead workflow migration for verified collections, milestone batches, ownership and recruitment history, and visit logistics
 - [x] Removed booking-confirmation commission generation; added agreement/registration commission batch creation, review, holds/rejections, and transactional wallet credits
 - [x] Added Admin-only designation allocation with change history; existing reporting links remain intact
 - [x] Added explicit Admin approve/reject actions, required rejection reason, and persisted decision actor/timestamps
 - [x] Simplified registration to designation allocation and profile approval; successful approval notifies the Admin dashboard
 - [x] Added hashed, single-use seven-day invitations that do not grant a role or designation; invitees remain pending until Admin approval
-- [x] Added associate-owned customer selection, full plot availability, 10-hour booking requests, and fixed two-hour site visit requests with vehicle selection
+- [x] Added associate-owned customer selection, full plot availability, booking requests that do not change plot status, and fixed two-hour site visit requests with vehicle selection
 - [x] Added pending site visit cancellation/rescheduling, admin status/project/associate/date filters, rejection remarks, vehicle assignment, and notifications
 - [x] Added commission CSV reports with date, customer, plot, lead owner, recipient, stage, and status filters
 - [x] Added encrypted withdrawal details, balance reservations, approvals/payout ledger, and audit events
@@ -28,7 +28,7 @@
 - [x] Added customer contact management and filtered CSV reports
 - [x] Replaced the combined admin dashboard modules with dedicated pages and a shared responsive navigation shell
 - [x] Added separate admin plot, booking, customer, site-visit, website-content, lead, commission, and notification pages
-- [x] Added admin plot booking for new or existing customers, preserving the 10-hour hold and separate admin confirmation workflow
+- [x] Added permanent admin plot booking for new or existing customers
 - [x] Added a shared live SVG map to the public site, admin, and associate portal; all plots are clickable and positions pending verification are marked explicitly
 - [x] Added 14 approximate centers from the user-provided crop; crop-derived placements and rectangular footprints remain pending verification
 - [x] Added admin-only map-position and boundary editing with CSRF validation, coordinate bounds, and audit history; plot status and booking workflows remain unchanged
@@ -59,9 +59,9 @@
 - [x] Admin and associate map routes retain authentication and redirect unauthenticated visitors to their login pages
 - [x] Lead assignment, owner-lock history, follow-up, reservation, and booking confirmation without booking-stage commission
 - [x] Rollback-only smoke test passed for verified collection milestones, batch review/holds, wallet ledger credits, and duplicate-milestone rejection
-- [x] Commission workflow smoke test verifies admin-created bookings reserve plots for 10 hours without associate attribution
+- [x] Commission workflow smoke test verifies permanent admin-created bookings and associate requests without automatic plot status changes
 - [x] Encrypted payout detail round-trip, withdrawal approval/payment, and wallet debit
-- [x] Reservation expiry CLI job releases an expired plot
+- [x] Legacy reservation expiry CLI job no longer releases plots
 - [x] Removed temporary integration-test users, customers, projects, bookings, and ledger data
 - [ ] Browser-level create/reset/change-password workflows and desktop/mobile layout review
 - [ ] Manually verify all 235 plot positions and trace actual plot boundaries before publishing shared public/admin/associate maps
@@ -73,7 +73,7 @@
 - [x] Reporting hierarchy and manager-scoped dashboards
 - [x] Administrator-reviewed password reset and mandatory password change
 - [ ] OTP provider integration
-- [x] 10-hour reservation transaction, admin booking creation, and admin booking approval workflow
+- [x] Permanent admin booking creation and admin approval workflow for associate requests
 - [x] Commission calculation from verified collections at agreement and registration milestones
 - [x] Wallet ledger entries and withdrawal approval/payout
 - [x] Lead assignment/follow-up and notifications
