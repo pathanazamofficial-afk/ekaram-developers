@@ -225,6 +225,17 @@ try {
     $leadId = (int) $pdo->lastInsertId();
     $reservation = BookingService::reserve($pdo, $userIds['marketing_manager'], $leadId, $plotId);
     $bookingId = (int) $reservation['id'];
+    $requestCheck = $pdo->prepare(
+        'SELECT b.status, b.reservation_expires_at, pl.status AS plot_status
+         FROM bookings b JOIN plots pl ON pl.id = b.plot_id WHERE b.id = :id'
+    );
+    $requestCheck->execute(['id' => $bookingId]);
+    $request = $requestCheck->fetch();
+    if ($request === false || $request['status'] !== 'pending_approval'
+        || $request['reservation_expires_at'] !== null || $request['plot_status'] !== 'available'
+    ) {
+        throw new RuntimeException('An associate request must not expire or change the plot status');
+    }
     $pdo->prepare(
         "UPDATE bookings SET status = 'confirmed', confirmed_at = UTC_TIMESTAMP() WHERE id = :id"
     )->execute(['id' => $bookingId]);
@@ -328,22 +339,21 @@ try {
     $adminReservation = BookingService::reserveForAdmin($pdo, (int) $adminId, $adminLeadId, $adminPlotId);
     $adminBookingCheck = $pdo->prepare(
         'SELECT b.status, b.agent_id, b.lead_owner_id, b.total_price,
-                TIMESTAMPDIFF(SECOND, UTC_TIMESTAMP(), b.reservation_expires_at) AS seconds_remaining,
+                b.reservation_expires_at,
                 pl.status AS plot_status
          FROM bookings b JOIN plots pl ON pl.id = b.plot_id WHERE b.id = :id'
     );
     $adminBookingCheck->execute(['id' => (int) $adminReservation['id']]);
     $adminBooking = $adminBookingCheck->fetch();
     if ($adminBooking === false
-        || $adminBooking['status'] !== 'reserved'
+        || $adminBooking['status'] !== 'confirmed'
         || $adminBooking['agent_id'] !== null
         || $adminBooking['lead_owner_id'] !== null
-        || $adminBooking['plot_status'] !== 'reserved'
+        || $adminBooking['plot_status'] !== 'booked'
         || (float) $adminBooking['total_price'] !== 100000.0
-        || (int) $adminBooking['seconds_remaining'] > 36000
-        || (int) $adminBooking['seconds_remaining'] < 35900
+        || $adminBooking['reservation_expires_at'] !== null
     ) {
-        throw new RuntimeException('An admin booking must reserve an available plot for ten hours without associate attribution');
+        throw new RuntimeException('An admin booking must book an available plot without expiry or associate attribution');
     }
 
     $held = CommissionService::reviewBatch(
@@ -400,7 +410,7 @@ try {
         }
     }
 
-    echo "PASS: unified-account recruitment invitations are hashed and single-use; designation hierarchy is visible; admin bookings reserve plots for ten hours without associate attribution; booking-stage commission is absent; milestones accrue only new verified collections; batch approval/hold and ledger credits are transactional; duplicate milestone rejected." . PHP_EOL;
+    echo "PASS: recruitment, permanent admin bookings, associate requests, commission milestones and wallet workflows." . PHP_EOL;
 } finally {
     if ($pdo->inTransaction()) {
         $pdo->rollBack();

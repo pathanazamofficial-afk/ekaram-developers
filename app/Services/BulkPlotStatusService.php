@@ -6,7 +6,7 @@ final class BulkPlotStatusService
     public static function parse(array $inputs): array
     {
         $changes = [];
-        foreach (['available', 'booked', 'recent_agreement', 'sold', 'blocked'] as $status) {
+        foreach (array_keys(PlotStatus::LABELS) as $status) {
             $raw = $inputs[$status] ?? '';
             if (!is_string($raw) || strlen($raw) > 4000) {
                 throw new InvalidArgumentException('Invalid plot number list.');

@@ -16,11 +16,7 @@ if (mapSection) {
     const status = statusFilter?.value || "";
     let visible = 0;
     plots.forEach((plot) => {
-      const statusMatches = !status
-        || ((status === "agreement_completed" || status === "recent_agreement") && plot.dataset.agreementCompleted === "1")
-        || (status === "booking_pending"
-          && (plot.dataset.status === "reserved" || ["reserved", "pending_approval"].includes(plot.dataset.bookingStatus)))
-        || (status !== "agreement_completed" && status !== "recent_agreement" && status !== "booking_pending" && plot.dataset.status === status);
+      const statusMatches = !status || plot.dataset.status === status;
       const matches = (!query || plot.dataset.search.toLocaleLowerCase().includes(query))
         && statusMatches;
       plot.toggleAttribute("hidden", !matches);
@@ -133,6 +129,11 @@ if (mapSection) {
     }
     if (feedback) feedback.textContent = "";
   }
+
+  window.addEventListener("plot-status-updated", () => {
+    filterPlots();
+    if (selectedPlot) setText("[data-map-detail-status]", selectedPlot.dataset.statusLabel);
+  });
 
   mapSection.addEventListener("click", (event) => {
     const plot = event.target.closest("[data-map-plot]");
@@ -250,11 +251,12 @@ if (mapSection) {
     event.preventDefault();
     if (!selectedPlot || !feedback) return;
     const button = form.querySelector("button[type='submit']");
-    if (!button) return;
+    if (!button || button.disabled) return;
     button.disabled = true;
-    feedback.textContent = "Saving map placement...";
     try {
-      const response = await fetch(form.action, {
+      if (!await AdminDialogs.confirm("Please confirm", "Save changes to this plot's map position and boundary?")) return;
+      feedback.textContent = "Saving map placement...";
+      const response = await fetch(form.getAttribute("action"), {
         method: "POST",
         body: new URLSearchParams(new FormData(form)),
         headers: { Accept: "application/json" },
@@ -263,6 +265,7 @@ if (mapSection) {
       const result = await response.json();
       if (!response.ok || !result.success) {
         feedback.textContent = result.message || "The map placement could not be saved.";
+        await AdminDialogs.error("Map placement not saved", feedback.textContent);
         return;
       }
       selectedPlot.dataset.position = form.elements.namedItem("position").value;
@@ -271,8 +274,10 @@ if (mapSection) {
       selectedPlot.classList.toggle("map-position-pending", selectedPlot.dataset.position !== "verified");
       selectPlot(selectedPlot);
       feedback.textContent = "Map placement saved. Plot and booking records were not changed.";
+      await AdminDialogs.success("Map placement saved", feedback.textContent);
     } catch (error) {
-      feedback.textContent = "Could not save the map placement. Check the connection and try again.";
+      feedback.textContent = "The result could not be confirmed. Check the map placement before retrying.";
+      await AdminDialogs.error("Unable to confirm the result", feedback.textContent);
     } finally {
       button.disabled = false;
     }

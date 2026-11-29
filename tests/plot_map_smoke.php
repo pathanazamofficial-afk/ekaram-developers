@@ -122,8 +122,11 @@ if ($pinnedPlot['map_display']['position'] !== 'pending'
     throw new RuntimeException('A saved map pin must remain visibly pending until its boundary is verified');
 }
 if (PlotMapLayout::statusLabel('booked') !== 'Booked'
-    || PlotMapLayout::statusLabel('booked', true) !== 'Agreement Completed'
-    || PlotMapLayout::colorClass('booked', true) !== 'agreement-completed'
+    || PlotMapLayout::statusLabel('booked', true) !== 'Booked'
+    || PlotMapLayout::colorClass('booked', true) !== 'booked'
+    || PlotMapLayout::statusLabel('recent_agreement') !== 'Agreement Completed'
+    || PlotMapLayout::statusLabel('reserved') !== 'Booking Pending'
+    || PlotMapLayout::colorClass('sold') !== 'sold'
     || PlotMapLayout::colorClass('available') !== 'available'
     || PlotMapLayout::statusLabel('blocked') !== 'Blocked'
 ) {

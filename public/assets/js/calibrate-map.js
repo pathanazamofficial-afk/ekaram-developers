@@ -237,9 +237,11 @@ if (calibration) {
   });
   calibration.querySelector("[data-calibration-save]").addEventListener("click", async (event) => {
     const button = event.currentTarget;
+    if (button.disabled) return;
     button.disabled = true;
-    status.textContent = "Saving map calibration...";
     try {
+      if (!await AdminDialogs.confirm("Please confirm", "Save the current map calibration and replace the saved map shapes?")) return;
+      status.textContent = "Saving map calibration...";
       const submitted = snapshot();
       const body = new URLSearchParams({
         csrf_token: calibration.dataset.csrf,
@@ -248,13 +250,19 @@ if (calibration) {
       });
       const response = await fetch("/api/admin/calibrate-map.php", { method: "POST", body });
       const result = await response.json();
-      if (!response.ok || !result.success) throw new Error(result.message || "Save failed.");
+      if (!response.ok || !result.success) {
+        status.textContent = `Calibration not saved: ${result.message || "Save failed."}`;
+        await AdminDialogs.error("Calibration not saved", status.textContent);
+        return;
+      }
       revision = result.revision;
       status.textContent = submitted === snapshot()
         ? result.message
         : "The earlier version was saved; current changes still need saving.";
+      await AdminDialogs.success("Map calibration saved", status.textContent);
     } catch (error) {
-      status.textContent = `Calibration not saved: ${error.message}`;
+      status.textContent = "The result could not be confirmed. Reload and check the map calibration before retrying.";
+      await AdminDialogs.error("Unable to confirm the result", status.textContent);
     } finally {
       button.disabled = false;
     }

@@ -18,8 +18,24 @@ $stats = $pdo->query(
        (SELECT COUNT(*) FROM withdrawal_requests WHERE status = 'requested') AS pending_withdrawals,
        (SELECT COUNT(*) FROM projects WHERE status = 'published') AS published_projects"
 )->fetch();
+$plotCounts = array_fill_keys(array_keys(PlotStatus::LABELS), 0);
+foreach ($pdo->query('SELECT status, COUNT(*) AS total FROM plots GROUP BY status') as $row) {
+    if (!array_key_exists($row['status'], $plotCounts)) {
+        throw new RuntimeException('Unknown plot status in the database');
+    }
+    $plotCounts[$row['status']] = (int) $row['total'];
+}
 adminPageStart($admin, 'Dashboard', 'dashboard', [['label' => 'Overview']]);
 ?>
+<section class="admin-section" data-live-plot-sync="admin">
+  <h2>Plot inventory</h2>
+  <div class="admin-stat-grid">
+    <div><strong data-plot-total><?= array_sum($plotCounts) ?></strong><span>Total plots</span></div>
+    <?php foreach (PlotStatus::LABELS as $status => $label): ?>
+      <div><strong data-plot-count="<?= Security::escape($status) ?>"><?= $plotCounts[$status] ?></strong><span><?= Security::escape($label) ?></span></div>
+    <?php endforeach; ?>
+  </div>
+</section>
 <section class="admin-stat-grid" aria-label="Business overview">
   <?php foreach ([
       'active_associates' => 'Active Marketing Associates',
@@ -31,7 +47,7 @@ adminPageStart($admin, 'Dashboard', 'dashboard', [['label' => 'Overview']]);
       'pending_withdrawals' => 'Withdrawal requests',
       'published_projects' => 'Published projects',
   ] as $key => $label): ?>
-    <div><strong><?= (int) $stats[$key] ?></strong><span><?= Security::escape($label) ?></span></div>
+    <div><strong <?= $key === 'available_plots' ? 'data-plot-count="available"' : '' ?>><?= (int) $stats[$key] ?></strong><span><?= Security::escape($label) ?></span></div>
   <?php endforeach; ?>
 </section>
 <section class="admin-section">
@@ -59,4 +75,4 @@ adminPageStart($admin, 'Dashboard', 'dashboard', [['label' => 'Overview']]);
     <a class="button button-outline-dark" href="/admin/project-gallery.php">Photo gallery</a>
   </div>
 </section>
-<?php adminPageEnd(); ?>
+<?php adminPageEnd(['/assets/js/admin.js', '/assets/js/live-plot-status.js']); ?>

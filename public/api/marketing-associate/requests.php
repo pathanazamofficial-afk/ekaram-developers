@@ -272,7 +272,7 @@ try {
         $pdo->commit();
         Response::json([
             'success' => true,
-            'message' => 'Booking request submitted. The plot is reserved for 10 hours while an administrator reviews it.',
+            'message' => 'Booking request submitted for administrator review. The plot status has not changed.',
             'booking_reference' => $booking['reference'],
         ], 201);
     }

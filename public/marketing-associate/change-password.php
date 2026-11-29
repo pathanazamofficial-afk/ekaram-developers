@@ -11,13 +11,13 @@ $associate = Auth::requireMarketingAssociatePasswordPage();
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>Change Password | Marketing Associate | EK Aram Developers</title>
+  <title>Change Password | Marketing Associate | EKARAM Developers</title>
   <link rel="stylesheet" href="/assets/css/style.css">
   <link rel="stylesheet" href="/assets/css/admin.css">
 </head>
 <body class="admin-page">
   <main class="admin-auth associate-auth">
-    <a class="brand admin-brand" href="/"><span class="brand-mark">EA</span><span><strong>EK ARAM</strong><small>DEVELOPERS</small></span></a>
+    <a class="brand admin-brand" href="/"><img class="brand-logo" src="/assets/images/ekaram-logo.png" alt="" width="320" height="268"><span><strong>EKARAM</strong><small>DEVELOPERS</small></span></a>
     <p class="section-kicker">Marketing Associate Account</p>
     <h1><?= !empty($associate['must_change_password']) ? 'Set a new password' : 'Change password' ?></h1>
     <?php if (!empty($associate['must_change_password'])): ?><p>You must set a new password before continuing to your dashboard.</p><?php endif; ?>

@@ -27,8 +27,8 @@ $total = (int) $count->fetchColumn();
 $pages = max(1, (int) ceil($total / $pageSize));
 $page = min($page, $pages);
 $statement = $pdo->prepare(
-    "SELECT l.id, l.enquiry_type, l.interest, l.status, l.assigned_to, l.lead_owner_id,
-            l.created_at, c.full_name, c.phone, c.email
+    "SELECT l.id, l.enquiry_type, l.interest, l.message, l.status, l.assigned_to, l.lead_owner_id,
+            l.created_at, c.id AS customer_id, c.full_name, c.phone, c.email, c.address
      FROM leads l JOIN customers c ON c.id = l.customer_id $where
      ORDER BY l.id DESC LIMIT :limit OFFSET :offset"
 );
@@ -47,9 +47,9 @@ $leads = $statement->fetchAll();
     <button class="button button-dark" type="submit">Filter</button><a class="button button-outline-dark" href="/admin/leads.php">Clear</a>
   </form>
   <p><?= $total ?> lead<?= $total === 1 ? '' : 's' ?> · Page <?= $page ?> of <?= $pages ?></p>
-  <div class="admin-table-wrap"><table class="admin-table visit-admin-table"><thead><tr><th>Customer</th><th>Phone</th><th>Type</th><th>Received (UTC)</th><th>Assign / status</th></tr></thead><tbody>
+  <div class="admin-table-wrap"><table class="admin-table visit-admin-table"><thead><tr><th>Customer</th><th>Contact</th><th>Type / interest</th><th>Message</th><th>Received (UTC)</th><th>Assign / status</th></tr></thead><tbody>
   <?php foreach ($leads as $lead): ?>
-    <tr><td><?= Security::escape($lead['full_name']) ?><br><?= Security::escape((string) ($lead['email'] ?? '')) ?></td><td><?= Security::escape($lead['phone']) ?></td><td><?= Security::escape(ucwords(str_replace('_', ' ', $lead['enquiry_type']))) ?></td><td><?= Security::escape($lead['created_at']) ?></td><td>
+    <tr><td><a href="/admin/customer.php?id=<?= (int) $lead['customer_id'] ?>"><?= Security::escape($lead['full_name']) ?></a></td><td><?= Security::escape($lead['phone']) ?><br><?= Security::escape((string) ($lead['email'] ?? '')) ?><br><?= Security::escape((string) ($lead['address'] ?? '')) ?></td><td><?= Security::escape(ucwords(str_replace('_', ' ', $lead['enquiry_type']))) ?><br><?= Security::escape(ucwords(str_replace('_', ' ', $lead['interest']))) ?></td><td><?= Security::escape((string) ($lead['message'] ?? '')) ?></td><td><?= Security::escape($lead['created_at']) ?></td><td>
       <form class="visit-update-form" data-admin-form action="/api/admin/leads.php" method="post">
         <input type="hidden" name="csrf_token" value="<?= Security::escape(Security::csrfToken()) ?>"><input type="hidden" name="id" value="<?= (int) $lead['id'] ?>">
         <label>Status<select name="status"><?php foreach ($statuses as $leadStatus): ?><option value="<?= Security::escape($leadStatus) ?>" <?= $lead['status'] === $leadStatus ? 'selected' : '' ?>><?= Security::escape(ucfirst($leadStatus)) ?></option><?php endforeach; ?></select></label>
@@ -59,7 +59,7 @@ $leads = $statement->fetchAll();
       </form>
     </td></tr>
   <?php endforeach; ?>
-  <?php if (!$leads): ?><tr><td colspan="5">No enquiries received.</td></tr><?php endif; ?>
+  <?php if (!$leads): ?><tr><td colspan="6">No enquiries received.</td></tr><?php endif; ?>
   </tbody></table></div>
   <?php if ($pages > 1): ?><nav class="pagination" aria-label="Lead pages"><?php if ($page > 1): ?><a href="/admin/leads.php?<?= Security::escape(http_build_query(['status' => $status, 'page' => $page - 1])) ?>">Previous</a><?php endif; ?><span>Page <?= $page ?> / <?= $pages ?></span><?php if ($page < $pages): ?><a href="/admin/leads.php?<?= Security::escape(http_build_query(['status' => $status, 'page' => $page + 1])) ?>">Next</a><?php endif; ?></nav><?php endif; ?>
 </section>

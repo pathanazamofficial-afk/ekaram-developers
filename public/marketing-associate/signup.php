@@ -9,14 +9,14 @@ Security::startSession();
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Register as a Marketing Associate with EK Aram Developers. Registrations require administrator approval.">
-  <title>Marketing Associate Sign Up | EK Aram Developers</title>
+  <meta name="description" content="Register as a Marketing Associate with EKARAM Developers. Registrations require administrator approval.">
+  <title>Marketing Associate Sign Up | EKARAM Developers</title>
   <link rel="stylesheet" href="/assets/css/style.css">
   <link rel="stylesheet" href="/assets/css/admin.css">
 </head>
 <body class="admin-page">
   <main class="admin-auth associate-auth">
-    <a class="brand admin-brand" href="/"><span class="brand-mark">EA</span><span><strong>EK ARAM</strong><small>DEVELOPERS</small></span></a>
+    <a class="brand admin-brand" href="/"><img class="brand-logo" src="/assets/images/ekaram-logo.png" alt="" width="320" height="268"><span><strong>EKARAM</strong><small>DEVELOPERS</small></span></a>
     <p class="section-kicker">Marketing Associate Portal</p>
     <h1>Sign Up</h1>
     <p>Submit your details for administrator review. Portal access is enabled only after approval.</p>
@@ -39,7 +39,7 @@ Security::startSession();
       </label>
       <label>Create Password (12+ characters)<input name="password" type="password" minlength="12" maxlength="200" autocomplete="new-password" required></label>
       <label>Confirm Password<input name="confirm_password" type="password" minlength="12" maxlength="200" autocomplete="new-password" required></label>
-      <label class="consent full"><input name="consent" type="checkbox" value="1" required> I consent to EK Aram Developers processing my identity and bank details to review this registration.</label>
+      <label class="consent full"><input name="consent" type="checkbox" value="1" required> I consent to EKARAM Developers processing my identity and bank details to review this registration.</label>
       <button class="button button-dark full" type="submit">Submit Registration</button>
       <p class="form-status full" role="status" aria-live="polite"></p>
     </form>

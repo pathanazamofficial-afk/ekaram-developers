@@ -16,6 +16,8 @@ nav?.querySelectorAll("a").forEach((link) => {
 const plotBoard = document.querySelector("[data-plot-board]");
 const plotDialog = document.querySelector("[data-plot-dialog]");
 
+document.querySelector("[data-plot-dialog-close]")?.addEventListener("click", () => plotDialog?.close());
+
 const plotCards = plotBoard ? [...plotBoard.querySelectorAll(".plot")] : [];
 const plotSearch = document.querySelector("[data-plot-search]");
 const facingFilter = document.querySelector("[data-facing-filter]");
@@ -35,8 +37,7 @@ function filterPlotCards() {
     const facingMatches = !facing
       || (cardinalDirections.includes(facing) ? facingParts.includes(facing) : plot.dataset.facing === facing);
     const statusMatches = !status
-      || (status === "recent_agreement" && plot.dataset.agreementCompleted === "1")
-      || (status !== "recent_agreement" && plot.dataset.status === status);
+      || plot.dataset.status === status;
     const matches = facingMatches
       && statusMatches
       && (!query || plot.dataset.search.toLocaleLowerCase().includes(query));
@@ -63,6 +64,7 @@ plotBoard?.addEventListener("click", (event) => {
   if (!plot || !plotDialog) return;
 
   plotDialog.querySelector("[data-plot-dialog-title]").textContent = `Plot ${plot.dataset.plot}`;
+  plotDialog.dataset.plotId = plot.dataset.plotId;
   plotDialog.querySelector("[data-plot-dialog-status]").textContent = plot.dataset.statusLabel;
   plotDialog.querySelector("[data-plot-dialog-project]").textContent = plot.dataset.projectName;
   plotDialog.querySelector("[data-plot-dialog-dimensions]").textContent = plot.dataset.dimensions || "Not specified";
@@ -77,6 +79,15 @@ plotBoard?.addEventListener("click", (event) => {
   enquireLink.dataset.enquirePlot = plot.dataset.plot;
   enquireLink.hidden = plot.dataset.status !== "available";
   plotDialog.showModal();
+});
+
+window.addEventListener("plot-status-updated", () => {
+  filterPlotCards();
+  if (!plotDialog?.open) return;
+  const plot = plotCards.find((item) => item.dataset.plotId === plotDialog.dataset.plotId);
+  if (!plot) return;
+  plotDialog.querySelector("[data-plot-dialog-status]").textContent = plot.dataset.statusLabel;
+  plotDialog.querySelector("[data-enquire-plot]").hidden = plot.dataset.status !== "available";
 });
 
 document.querySelectorAll("[data-plot-zoom]").forEach((button) => {
@@ -119,6 +130,11 @@ document.querySelectorAll("[data-enquire-plot]").forEach((link) => {
   link.addEventListener("click", (event) => {
     const interest = document.querySelector("#interest");
     const message = document.querySelector("#message");
+    const requestType = document.querySelector("#request-type");
+    if (requestType) {
+      requestType.value = "enquiry";
+      updateVisitFields();
+    }
     if (interest) interest.value = "plot";
     if (message) message.value = `I would like details for Plot ${link.dataset.enquirePlot}.`;
     if (plotDialog?.open) {
@@ -128,6 +144,34 @@ document.querySelectorAll("[data-enquire-plot]").forEach((link) => {
     }
   });
 });
+
+const homepageRequest = document.querySelector("[data-homepage-request]");
+const requestType = homepageRequest?.querySelector("[name='form_type']");
+
+function updateVisitFields() {
+  const isVisit = requestType?.value === "site_visit";
+  homepageRequest?.querySelectorAll("[data-visit-field]").forEach((field) => {
+    field.hidden = !isVisit;
+    field.querySelectorAll("input, textarea").forEach((input) => {
+      input.disabled = !isVisit;
+      if (input.hasAttribute("data-visit-required")) input.required = isVisit;
+    });
+  });
+}
+
+requestType?.addEventListener("change", updateVisitFields);
+document.querySelectorAll("[data-site-visit-link]").forEach((link) => {
+  link.addEventListener("click", () => {
+    if (requestType?.querySelector('option[value="site_visit"]')) {
+      requestType.value = "site_visit";
+      updateVisitFields();
+    }
+  });
+});
+if (window.location.hash === "#site-visit" && requestType?.querySelector('option[value="site_visit"]')) {
+  requestType.value = "site_visit";
+}
+updateVisitFields();
 
 document.querySelectorAll("#visit-date").forEach((input) => {
   const localDate = new Date();
@@ -155,7 +199,10 @@ document.querySelectorAll("form[data-lead-form]").forEach((form) => {
       status.textContent = result.message || (response.ok
         ? "Your request has been received."
         : "The request could not be submitted.");
-      if (response.ok && result.success) form.reset();
+      if (response.ok && result.success) {
+        form.reset();
+        if (form === homepageRequest) updateVisitFields();
+      }
     } catch (error) {
       status.textContent = "The request could not be submitted. Please try again.";
     } finally {

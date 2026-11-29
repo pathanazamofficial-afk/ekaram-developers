@@ -178,7 +178,7 @@ final class Auth
             return null;
         }
 
-        if ($user['role_code'] === 'marketing_associate') {
+        if (in_array($user['role_code'], ['admin', 'marketing_associate'], true)) {
             $currentVersion = (int) $user['session_version'];
             if (!isset($_SESSION['session_version'])
                 || (int) $_SESSION['session_version'] !== $currentVersion

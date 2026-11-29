@@ -63,14 +63,14 @@ $base = array_filter(['q' => $search, 'status' => $statusFilter], static fn(stri
     <a class="button button-outline-dark" href="/admin/bookings.php">Clear</a>
   </form>
   <p><?= $total ?> booking<?= $total === 1 ? '' : 's' ?> · Page <?= $page ?> of <?= $pages ?></p>
-  <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Reference</th><th>Customer</th><th>Project / plot</th><th>Amount</th><th>Expires (UTC)</th><th>Status / action</th><th>Details</th></tr></thead><tbody>
+  <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Reference</th><th>Customer</th><th>Project / plot</th><th>Amount</th><th>Created (UTC)</th><th>Status / action</th><th>Details</th></tr></thead><tbody>
   <?php foreach ($bookings as $booking): ?>
     <tr>
       <td><?= Security::escape($booking['booking_reference']) ?></td>
       <td><a href="/admin/customer.php?id=<?= (int) $booking['customer_id'] ?>"><?= Security::escape($booking['full_name']) ?></a><br><?= Security::escape($booking['phone']) ?></td>
       <td><?= Security::escape($booking['project_name'] . ' / ' . $booking['plot_number']) ?></td>
       <td>₹<?= Security::escape(Money::format((string) $booking['total_price'])) ?></td>
-      <td><?= Security::escape($booking['reservation_expires_at']) ?></td>
+      <td><?= Security::escape($booking['created_at']) ?></td>
       <td>
         <?php if (in_array($booking['status'], ['reserved', 'pending_approval'], true)): ?>
           <?php foreach (['confirm' => 'Confirm', 'cancel' => 'Cancel'] as $action => $label): ?>

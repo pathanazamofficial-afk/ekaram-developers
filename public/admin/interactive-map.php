@@ -54,9 +54,9 @@ unset($plot);
       <select id="interactive-map-status" data-map-status>
         <option value="">All statuses</option>
         <option value="available">Available</option>
-        <option value="booking_pending">Booking Pending</option>
+        <option value="reserved">Booking Pending</option>
         <option value="booked">Booked</option>
-        <option value="agreement_completed">Agreement Completed</option>
+        <option value="recent_agreement">Agreement Completed</option>
         <option value="sold">Sold</option>
         <option value="blocked">Blocked</option>
       </select>
@@ -145,4 +145,4 @@ unset($plot);
     </aside>
   </div>
 </section>
-<?php adminPageEnd(['/assets/js/admin.js', '/assets/js/interactive-plot-map.js']); ?>
+<?php adminPageEnd(['/assets/js/admin.js', '/assets/js/interactive-plot-map.js', '/assets/js/live-plot-status.js']); ?>

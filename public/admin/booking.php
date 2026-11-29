@@ -30,7 +30,7 @@ if ($booking === false) {
     exit('Booking not found.');
 }
 $statement = $pdo->prepare(
-    'SELECT old_status, new_status, note, created_at, u.full_name AS actor_name
+    'SELECT h.old_status, h.new_status, h.note, h.created_at, u.full_name AS actor_name
      FROM booking_status_history h LEFT JOIN users u ON u.id = h.changed_by
      WHERE h.booking_id = :id ORDER BY h.id DESC'
 );
@@ -41,6 +41,12 @@ $statement = $pdo->prepare(
 );
 $statement->execute(['id' => (int) $bookingId]);
 $milestones = $statement->fetchAll();
+$statement = $pdo->prepare(
+    "SELECT id, plot_number FROM plots WHERE project_id = (SELECT project_id FROM plots WHERE id = :plot_id)
+     AND (status = 'available' OR id = :current_id) ORDER BY CAST(plot_number AS UNSIGNED), plot_number"
+);
+$statement->execute(['plot_id' => (int) $booking['plot_id'], 'current_id' => (int) $booking['plot_id']]);
+$availablePlots = $statement->fetchAll();
 $returnUrl = (string) ($_GET['return'] ?? '/admin/bookings.php');
 $returnScheme = parse_url($returnUrl, PHP_URL_SCHEME);
 $returnHost = parse_url($returnUrl, PHP_URL_HOST);
@@ -59,7 +65,7 @@ if (parse_url($returnUrl, PHP_URL_PATH) !== '/admin/bookings.php' || $returnSche
   <p><strong>Customer:</strong> <a href="/admin/customer.php?id=<?= (int) $booking['customer_id'] ?>"><?= Security::escape($booking['full_name']) ?></a> · <?= Security::escape($booking['phone']) ?> · <?= Security::escape((string) ($booking['email'] ?? '')) ?></p>
   <p><strong>Address:</strong> <?= Security::escape((string) ($booking['address'] ?? '')) ?></p>
   <p><strong>Project / plot:</strong> <?= Security::escape($booking['project_name'] . ' / ' . $booking['plot_number']) ?></p>
-  <p><strong>Reserved:</strong> <?= Security::escape($booking['reserved_at']) ?> UTC · <strong>Expires:</strong> <?= Security::escape($booking['reservation_expires_at']) ?> UTC</p>
+  <p><strong>Created:</strong> <?= Security::escape($booking['reserved_at']) ?> UTC</p>
   <p><strong>Associate / source:</strong> <?= Security::escape((string) ($booking['associate_name'] ?? ($booking['lead_source'] === 'admin' ? 'Admin-created booking' : 'Public enquiry'))) ?> · <strong>Confirmed by:</strong> <?= Security::escape((string) ($booking['confirmed_by_name'] ?? '—')) ?></p>
   <?php if (in_array($booking['status'], ['reserved', 'pending_approval'], true)): ?>
     <div class="admin-actions">
@@ -71,6 +77,25 @@ if (parse_url($returnUrl, PHP_URL_PATH) !== '/admin/bookings.php' || $returnSche
       <?php endforeach; ?>
     </div>
   <?php endif; ?>
+  <?php if ($booking['status'] === 'confirmed'): ?>
+    <form data-admin-form data-confirm="Cancel this booking? The plot status will not change automatically." action="/api/admin/bookings.php" method="post">
+      <input type="hidden" name="csrf_token" value="<?= Security::escape(Security::csrfToken()) ?>"><input type="hidden" name="id" value="<?= (int) $bookingId ?>"><input type="hidden" name="action" value="cancel">
+      <button class="button button-danger" type="submit">Cancel booking</button>
+    </form>
+  <?php endif; ?>
+</section>
+<section class="admin-section">
+  <h2>Edit booking</h2>
+  <p>To edit customer contact details, open the customer link above. Price changes and plot transfers are blocked when payment, commission or agreement records exist. A confirmed transfer changes the old plot to Available and the new plot to Booked.</p>
+  <form class="admin-form admin-grid" data-admin-form data-current-plot="<?= (int) $booking['plot_id'] ?>" action="/api/admin/booking-details.php" method="post">
+    <input type="hidden" name="csrf_token" value="<?= Security::escape(Security::csrfToken()) ?>">
+    <input type="hidden" name="id" value="<?= (int) $bookingId ?>">
+    <label>Plot<select name="plot_id"><?php foreach ($availablePlots as $availablePlot): ?><option value="<?= (int) $availablePlot['id'] ?>" <?= (int) $availablePlot['id'] === (int) $booking['plot_id'] ? 'selected' : '' ?>><?= Security::escape($availablePlot['plot_number']) ?></option><?php endforeach; ?></select></label>
+    <label>Booking price<input name="total_price" type="number" min="0.01" step="0.01" required value="<?= Security::escape((string) $booking['total_price']) ?>"></label>
+    <label class="full">Remarks<textarea name="admin_remarks" maxlength="2000" rows="3"><?= Security::escape((string) ($booking['admin_remarks'] ?? '')) ?></textarea></label>
+    <label><input type="checkbox" name="confirm_transfer" value="1"> Confirm releasing the old plot and booking the new plot when transferring</label>
+    <button class="button button-dark" type="submit">Save booking changes</button>
+  </form>
 </section>
 <section class="admin-section">
   <h2>Agreement and registration milestones</h2>

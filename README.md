@@ -14,7 +14,7 @@ Requirements: XAMPP with PHP 8.1+ and MariaDB/MySQL. The application does not ne
 6. Import `database/marketing_associate_wallet_migration.sql` after the Marketing Associate migration to add private associate profiles, reporting-manager assignments, immutable withdrawal status history, and auditable wallet administration. It extends the existing wallet and withdrawal ledger instead of creating parallel wallet tables. Then run `php scripts/migrate_marketing_associate_bank_data.php` with the environment's `APP_ENCRYPTION_KEY` set; it encrypts existing IFSC/branch values and clears their plaintext columns. Profile photos are re-encoded and stored under private `storage/uploads/marketing-associates/`; serve them only through the authenticated photo endpoint.
 7. After the Marketing Associate, wallet, commission/team, and recruitment-invite migrations, apply `database/unified_marketing_associate_migration.sql`, then `database/marketing_associate_approval_audit_migration.sql`, then `database/marketing_associate_account_security_migration.sql`, each only once. Back up the target database first, verify those prerequisites, and run the migration's employee-ID collision preflight; the account-security migration is additive and intended to preserve existing records. It backfills login IDs, retains legacy employee codes and joining dates, adds mandatory password-change and session-version fields, and creates administrator-reviewed password-reset request history. The `Associate Login Management` page supports temporary passwords, account activation, and filtered XLSX export. Temporary passwords are generated in the browser, stored only as password hashes, and never written to application logs. XLSX exports use ZipArchive when available and have a zlib-based ZIP fallback.
 8. For local testing, apply `database/site_visit_dashboard_migration.sql` after the account-security migration to add vehicle selection, admin remarks, a visit filter index, and the `rejected` visit status. This additive migration preserves existing visit rows. Do not apply it to production without separate approval and a verified backup. The associate dashboard validates future visits against four two-hour local-time slots; run `php tests\site_visit_schedule_smoke.php` to verify the schema and slot/date rules.
-9. The supplied brochure PDF is served from `public/assets/project-brochure.pdf`; the extracted page images in `public/assets/images/` are brochure artwork/reference images, not photos of completed facilities. The supplied 235-plot price sheet is verified and imported by `php scripts/import_quantum_city_plot_prices.php`; plots 188–197 intentionally retain no area or price. The public homepage, admin `Layout Management → Interactive Map`, and Marketing Associate plot-availability page use the same live plot inventory and SVG renderer. Every database plot is individually clickable and status-colored; OCR centers, 14 centers estimated from the user-provided plan crop, and fallback temporary placements are explicitly marked `Position Pending Verification`. Crop-estimated rectangular footprints are not approved plot boundaries. Admins can adjust a plot's map center and rectangular boundary and mark it verified after checking the supplied PDF. Map edits persist only to `plots.map_x`, `plots.map_y`, and `plots.map_geometry`; the map-specific API leaves plot status and booking/customer records unchanged and writes an audit event. For an existing local database, apply `database/quantum_city_map_geometry_migration.sql` once after backing it up. Do not apply it to production without separate approval and a verified backup. Fresh local databases include the nullable geometry column in `database/dev_baseline.sql`. The PDF does not provide verified digital boundary coordinates; admin confirmation is required before positions can be labeled verified. Agreement uses the `booked` status; Recent Agreement is stored separately as `recent_agreement`, and status changes are recorded in `plot_status_history`. For existing databases, apply `database/quantum_city_plot_facing_migration.sql` and `database/quantum_city_recent_agreement_migration.sql` once, then run `php scripts/import_quantum_city_plot_facings.php` and `php scripts/mark_quantum_city_recent_agreements.php`.
+9. The supplied brochure PDF is served from `public/assets/project-brochure.pdf`; the extracted page images in `public/assets/images/` are brochure artwork/reference images, not photos of completed facilities. The supplied 235-plot price sheet is verified and imported by `php scripts/import_quantum_city_plot_prices.php`; plots 188–197 intentionally retain no area or price. The public homepage, admin `Layout Management → Interactive Map`, and Marketing Associate plot-availability page use the same live plot inventory and SVG renderer. Every database plot is individually clickable and status-colored; OCR centers, 14 centers estimated from the user-provided plan crop, and fallback temporary placements are explicitly marked `Position Pending Verification`. Crop-estimated rectangular footprints are not approved plot boundaries. Admins can adjust a plot's map center and rectangular boundary and mark it verified after checking the supplied PDF. Map edits persist only to `plots.map_x`, `plots.map_y`, and `plots.map_geometry`; the map-specific API leaves plot status and booking/customer records unchanged and writes an audit event. For an existing local database, apply `database/quantum_city_map_geometry_migration.sql` once after backing it up. Do not apply it to production without separate approval and a verified backup. Fresh local databases include the nullable geometry column in `database/dev_baseline.sql`. The PDF does not provide verified digital boundary coordinates; admin confirmation is required before positions can be labeled verified. Plot status changes are recorded in `plot_status_history`. For existing databases, apply `database/quantum_city_plot_facing_migration.sql` and `database/quantum_city_recent_agreement_migration.sql` once, then run `php scripts/import_quantum_city_plot_facings.php` and `php scripts/mark_quantum_city_recent_agreements.php`.
 10. Configure a random payout encryption key in the local `.env`. Generate it without displaying it in the shell:
 
    ```powershell
@@ -49,7 +49,17 @@ Requirements: XAMPP with PHP 8.1+ and MariaDB/MySQL. The application does not ne
 
 13. Visit `http://127.0.0.1:8097/` for the public site, `/admin/login.php` for admin content management, `/agent/register.php` for employee registration, and `/marketing-associate/signup.php` for Marketing Associate registration.
 
-Admin and Marketing Associate portals use separate pages for each workspace module, with a persistent responsive sidebar, active-page state, and breadcrumbs. Admin pages include dedicated customer, plot, booking, site-visit, project-content, commission, and reporting routes; administrators can create a plot reservation for a new or existing customer from the booking list or an available plot, then confirm it within the 10-hour reservation window. The associate portal separates profile, team, customers, plot availability, booking/site-visit requests, wallet, and performance.
+Admin and Marketing Associate portals use separate pages for each workspace module. An admin-created booking immediately marks the plot Booked without expiry. Associate booking requests do not change plot status; an administrator reviews and confirms them. Existing expiry timestamps remain in booking history but are not used to release plots.
+
+The homepage has one form for enquiries, callbacks and site visits. Admins can view requests and messages in Lead Management; site visit details also appear under All Site Visit Requests.
+
+Admin mutation forms use `data-admin-form` and the shared `AdminDialogs` component for confirmation and server-confirmed success or error messages. Forms can specify `data-confirm` and `data-success-title`; custom admin handlers can call `AdminDialogs.confirm`, `success`, or `error` and await the result. A connection error does not prove a save failed, so check the current record before retrying.
+
+The six stored plot status codes are displayed as Available (`available`), Agreement Completed (`recent_agreement`), Booked (`booked`), Sold (`sold`), Booking Pending (`reserved`), and Blocked (`blocked`). This preserves the existing values without rewriting plot or agreement records. Admins can update an individual plot, including one with an active booking; an incompatible booking is cancelled only after explicit confirmation and its history is retained. The bulk status tool continues to reject plots with active bookings.
+
+Open public, admin and associate maps and the admin inventory dashboard refresh status data approximately every 15 seconds while visible. An on-page message warns if live updates fail; public feeds contain published projects only.
+
+Booking details support remarks, price changes, and confirmed transfers between plots in the same project. Price and plot changes are rejected if payment, agreement, or commission records exist; transfers also require an available destination and explicit confirmation. Customer contact information is edited on the linked customer page. These safeguards do not reverse payments or commissions.
 
 The project rate is stored in `projects.price_per_sqyd`; area and facing are stored per plot in `plots.area_sqyd` and `plots.facing_direction`. The public map and CSV download calculate each total from the project rate and plot area. The plot map displays and filters by facing, and admins can update a plot's facing from the plot inventory form. Updating a project rate in the admin dashboard recalculates inventory prices while leaving existing booking amounts unchanged.
 
@@ -88,7 +98,40 @@ The workflow tests use transactions and roll back synthetic records. The site-vi
 
 The development baseline has 24 tables and seeds only system roles and the default commission distribution. It does not include production or demo customers, bookings, wallets, or transactions. Review and approve the schema and business rules before deployment; configure production database credentials, HTTPS, uploads, backups, and the Hostinger document root separately. Never deploy the local `.env`.
 
-For Hostinger, point the domain document root at the `public` directory where possible. Keep `.env`, `app`, `database`, `scripts`, and `storage` outside the public document root. Configure the encryption key as an environment variable or in a protected `.env` outside the web root. Set up a Hostinger cron job to run `scripts/expire_reservations.php` every 10-15 minutes using the account's PHP CLI executable; this releases expired 10-hour plot reservations.
+For Hostinger, point the domain document root at the `public` directory where possible. Keep `.env`, `app`, `database`, `scripts`, and `storage` outside the public document root. Configure the encryption key as an environment variable or in a protected `.env` outside the web root. Remove any scheduled reservation-expiry job; the legacy script now reports that expiry is disabled without changing records.
+
+### Admin credentials and recovery
+
+Back up the target database and test restoration before applying `database/permanent_booking_requests_migration.sql` and `database/admin_login_credentials_migration.sql` once. The existing account-security migration providing `users.session_version` is a prerequisite. These migrations do not update existing plot, customer, booking or administrator records. Test them and the application on an isolated copy before production use.
+
+An authorized server operator can inspect existing admin accounts with `php scripts/configure_admin_login.php --list`. If there are multiple administrators, choose the account with the owner before proceeding; no account is deleted or disabled. Independently verify the recovery mailbox, then configure the chosen account's initial login ID (`admin`) and password on the server. For example, in a private Bash terminal:
+
+```bash
+read -rs -p "New administrator password: " password; echo
+printf '%s\n' "$password" | php scripts/configure_admin_login.php --configure ADMIN_ID VERIFIED_RECOVERY_EMAIL
+unset password
+```
+
+Replace the placeholders with the selected account ID and independently verified mailbox. Do not send passwords in chat or put them in command arguments. This explicit operation changes only the chosen administrator's password hash and session version and records an audit event. Once configured, that account signs in using its login ID; other existing admin accounts retain their previous sign-in method until individually configured. Admin Settings changes the ID or password after current-password verification and invalidates other sessions. Four-character passwords are permitted but carry a substantial brute-force risk; use a longer password where possible.
+
+For local Windows setup, the operator can use PowerShell instead:
+
+```powershell
+& "C:\xampp\php\php.exe" scripts\configure_admin_login.php --list
+$adminId = Read-Host "Selected administrator ID"
+$recoveryEmail = Read-Host "Independently verified recovery email"
+$secure = Read-Host "New administrator password" -AsSecureString
+$ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+try {
+  $password = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr)
+  $password | & "C:\xampp\php\php.exe" scripts\configure_admin_login.php --configure $adminId $recoveryEmail
+} finally {
+  Remove-Variable password -ErrorAction SilentlyContinue
+  [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr)
+}
+```
+
+For email recovery, set `APP_URL` to the canonical HTTPS origin and `ADMIN_RECOVERY_FROM` to a valid sender address, and configure PHP's mail transport. Test delivery to the verified mailbox before relying on recovery. Links contain random, single-use, 15-minute tokens; only token hashes are stored. Without a working mail transport and verified mailbox, email recovery is unavailable.
 
 Set `WHATSAPP_PHONE` to the business WhatsApp number in international digits-only format (including country code). Set `CONTACT_PHONE`, `CONTACT_EMAIL`, and `CONTACT_ADDRESS` to company-approved contact details; these are intentionally blank until the company supplies real values.
 
@@ -104,16 +147,17 @@ Set `WHATSAPP_PHONE` to the business WhatsApp number in international digits-onl
 - Employee registration, admin approval, role assignment, reporting hierarchy, employee sign-in, and scoped team dashboards
 - Lead assignment/status updates and employee follow-up notes
 - Admin customer contact management and filtered CSV reports for leads, bookings, commissions, and withdrawals
-- 10-hour plot reservations from Marketing Associate requests and admin-created bookings, admin confirmation/cancellation, and expiry cleanup
+- Permanent admin bookings and associate booking requests with administrator confirmation/cancellation
 - Versioned commission percentages, hierarchy-based commission records, admin approval, and wallet credits
 - Encrypted payout details, balance-checked withdrawal requests, admin review, and auditable payout ledger entries
 - Admin/employee notifications and basic operational dashboard counts
 - Private upload storage for re-encoded JPEG/PNG images and validated PDF brochures
+- Hero Banner Management uses a separate `hero_banners` table. Back up the target database, verify restoration and test on an isolated copy before applying `database/hero_banners_migration.sql` once; deploy the migration with the application code before serving requests. JPEG, PNG and WebP uploads (up to 5 MB) require PHP GD with WebP decoding, are resized proportionally to fit 2560×1440, and are stored under private `storage/uploads/hero/` (WebP is re-encoded as JPEG). The existing gallery and default homepage image are unchanged when no banners are active. Banner changes appear on the next homepage load.
 - Audit records for public leads, employee actions, bookings, commission/withdrawal changes, and sensitive payout-detail access
 
 ## Remaining production work
 
-- Select and integrate an OTP/SMS provider; the OTP table exists but passwordless OTP login and password reset are not enabled.
+- Select and integrate an OTP/SMS provider; the OTP table exists but passwordless OTP login is not enabled.
 - Finalize booking payment/receipt, cancellation, commission reversal, and payout approval policies.
 - Expand reports/analytics beyond the current filtered operational tables and CSV exports.
 - Review the development schema as the production migration and complete an Apache/Hostinger deployment test, backups, retention, and recovery procedures.

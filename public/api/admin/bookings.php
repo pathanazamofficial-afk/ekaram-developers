@@ -35,10 +35,7 @@ try {
     if ($plotStatus === false) {
         throw new RuntimeException('Booking has no associated plot');
     }
-    $statement = $pdo->prepare(
-        'SELECT *, (reservation_expires_at <= UTC_TIMESTAMP()) AS is_expired
-         FROM bookings WHERE id = :id FOR UPDATE'
-    );
+    $statement = $pdo->prepare('SELECT * FROM bookings WHERE id = :id FOR UPDATE');
     $statement->execute(['id' => $id]);
     $booking = $statement->fetch();
     if ($booking === false) {
@@ -51,13 +48,13 @@ try {
     }
 
     if ($action === 'confirm') {
-        if (!in_array($booking['status'], ['reserved', 'pending_approval'], true) || (int) $booking['is_expired'] === 1) {
+        if (!in_array($booking['status'], ['reserved', 'pending_approval'], true)) {
             $pdo->rollBack();
-            Response::json(['success' => false, 'message' => 'This reservation has expired or is no longer awaiting approval'], 409);
+            Response::json(['success' => false, 'message' => 'This request is no longer awaiting approval'], 409);
         }
-        if ($plotStatus !== 'reserved') {
+        if (!in_array($plotStatus, ['available', 'reserved'], true)) {
             $pdo->rollBack();
-            Response::json(['success' => false, 'message' => 'The plot is not in the reserved state'], 409);
+            Response::json(['success' => false, 'message' => 'The plot is not available for this booking'], 409);
         }
         $pdo->prepare(
             "UPDATE bookings SET status = 'confirmed', confirmed_by = :admin, confirmed_at = UTC_TIMESTAMP()
@@ -71,8 +68,8 @@ try {
         )->execute(['booking_id' => (int) $id, 'old_status' => $booking['status'], 'actor' => (int) $admin['id']]);
         $pdo->prepare(
             "INSERT INTO plot_status_history (plot_id, old_status, new_status, changed_by)
-             VALUES (:plot_id, 'reserved', 'booked', :actor)"
-        )->execute(['plot_id' => (int) $booking['plot_id'], 'actor' => (int) $admin['id']]);
+             VALUES (:plot_id, :old_status, 'booked', :actor)"
+        )->execute(['plot_id' => (int) $booking['plot_id'], 'old_status' => $plotStatus, 'actor' => (int) $admin['id']]);
 
         $pdo->prepare(
             'INSERT INTO audit_logs (actor_user_id, action, entity_type, entity_id, before_data, after_data)
@@ -95,21 +92,13 @@ try {
             ]);
         }
     } else {
-        if (!in_array($booking['status'], ['reserved', 'pending_approval'], true)) {
+        if (!in_array($booking['status'], ['reserved', 'pending_approval', 'confirmed'], true)) {
             $pdo->rollBack();
-            Response::json(['success' => false, 'message' => 'Only unconfirmed reservations can be cancelled'], 409);
+            Response::json(['success' => false, 'message' => 'This booking cannot be cancelled'], 409);
         }
-        $newStatus = (int) $booking['is_expired'] === 1 ? 'expired' : 'cancelled';
+        $newStatus = 'cancelled';
         $pdo->prepare('UPDATE bookings SET status = :status WHERE id = :id')
             ->execute(['status' => $newStatus, 'id' => (int) $id]);
-        if ($plotStatus === 'reserved') {
-            $pdo->prepare("UPDATE plots SET status = 'available' WHERE id = :id")
-                ->execute(['id' => (int) $booking['plot_id']]);
-            $pdo->prepare(
-                "INSERT INTO plot_status_history (plot_id, old_status, new_status, changed_by, note)
-                 VALUES (:plot_id, 'reserved', 'available', :actor, 'Reservation cancelled or expired')"
-            )->execute(['plot_id' => (int) $booking['plot_id'], 'actor' => (int) $admin['id']]);
-        }
         $pdo->prepare(
             'INSERT INTO booking_status_history (booking_id, old_status, new_status, changed_by)
              VALUES (:booking_id, :old_status, :new_status, :actor)'
@@ -131,7 +120,7 @@ try {
     }
 
     $pdo->commit();
-    Response::json(['success' => true, 'message' => $action === 'confirm' ? 'Booking confirmed' : 'Reservation cancelled']);
+    Response::json(['success' => true, 'message' => $action === 'confirm' ? 'Booking confirmed' : 'Booking cancelled. Change the plot status separately if needed.']);
 } catch (PDOException | RuntimeException $exception) {
     if ($pdo->inTransaction()) {
         $pdo->rollBack();

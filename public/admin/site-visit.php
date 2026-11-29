@@ -64,12 +64,13 @@ if (!in_array(parse_url($backUrl, PHP_URL_PATH), ['/admin/site-visits.php', '/ad
 ?>
 <?php adminPageStart($admin, 'Site Visit Request Details', 'site-visit-profile', [['label' => 'Site Visit Requests', 'href' => '/admin/site-visits.php'], ['label' => 'SV-' . sprintf('%06d', (int) $visitId)]], $backUrl); ?>
 <section class="admin-section">
-  <h2>SV-<?= sprintf('%06d', (int) $visitId) ?> · <?= Security::escape($visit['customer_name']) ?></h2>
-  <p><strong>Customer:</strong> <a href="/admin/customer.php?id=<?= (int) $visit['customer_id'] ?>"><?= Security::escape($visit['customer_name']) ?></a> · <?= Security::escape($visit['phone']) ?> · <?= Security::escape((string) ($visit['email'] ?? '')) ?></p>
-  <p><strong>Address:</strong> <?= Security::escape((string) ($visit['customer_address'] ?? $visit['visit_address'] ?? '')) ?></p>
+  <h2>SV-<?= sprintf('%06d', (int) $visitId) ?> · <?= Security::escape($visit['full_name']) ?></h2>
+  <p><strong>Customer:</strong> <a href="/admin/customer.php?id=<?= (int) $visit['customer_id'] ?>"><?= Security::escape($visit['full_name']) ?></a> · <?= Security::escape($visit['phone']) ?> · <?= Security::escape((string) ($visit['email'] ?? '')) ?></p>
+  <p><strong>Address:</strong> <?= Security::escape((string) ($visit['visit_address'] ?? $visit['customer_address'] ?? '')) ?></p>
   <p><strong>Project / plot:</strong> <?= Security::escape($visit['project_name'] . ($visit['plot_number'] ? ' / ' . $visit['plot_number'] : '')) ?></p>
   <p><strong>Lead:</strong> <?= Security::escape((string) ($visit['enquiry_type'] ?? 'site visit')) ?> · <?= Security::escape((string) ($visit['source'] ?? '')) ?> · <?= Security::escape((string) ($visit['lead_message'] ?? '')) ?></p>
   <?php if (isset($requestDetails['visitor_count'])): ?><p><strong>Visitors:</strong> <?= (int) $requestDetails['visitor_count'] ?></p><?php endif; ?>
+  <?php if (!empty($requestDetails['reference_name']) || !empty($requestDetails['reference_contact'])): ?><p><strong>Reference:</strong> <?= Security::escape((string) ($requestDetails['reference_name'] ?? '')) ?><?= !empty($requestDetails['reference_contact']) ? ' · ' . Security::escape((string) $requestDetails['reference_contact']) : '' ?></p><?php endif; ?>
 </section>
 <section class="admin-section">
   <h2>Update request</h2>

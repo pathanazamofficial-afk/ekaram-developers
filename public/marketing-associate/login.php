@@ -119,13 +119,13 @@ http_response_code($statusCode);
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Marketing Associate Login | EK Aram Developers</title>
+  <title>Marketing Associate Login | EKARAM Developers</title>
   <link rel="stylesheet" href="/assets/css/style.css">
   <link rel="stylesheet" href="/assets/css/admin.css">
 </head>
 <body class="admin-page">
   <main class="admin-auth associate-auth">
-    <a class="brand admin-brand" href="/"><span class="brand-mark">EA</span><span><strong>EK ARAM</strong><small>DEVELOPERS</small></span></a>
+    <a class="brand admin-brand" href="/"><img class="brand-logo" src="/assets/images/ekaram-logo.png" alt="" width="320" height="268"><span><strong>EKARAM</strong><small>DEVELOPERS</small></span></a>
     <p class="section-kicker">Marketing Associate Portal</p>
     <h1>Login</h1>
     <?php if ($error !== ''): ?><p class="admin-alert" role="alert"><?= Security::escape($error) ?></p><?php endif; ?>

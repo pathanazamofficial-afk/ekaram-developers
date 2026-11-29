@@ -31,7 +31,9 @@ function adminPageStart(array $admin, string $title, string $active, array $brea
         ['label' => 'Specifications', 'href' => '/admin/project-specifications.php', 'key' => 'specifications'],
         ['label' => 'Amenities', 'href' => '/admin/amenities.php', 'key' => 'amenities'],
         ['label' => 'Photo Gallery', 'href' => '/admin/project-gallery.php', 'key' => 'gallery'],
+        ['label' => 'Hero Banner Management', 'href' => '/admin/hero-banners.php', 'key' => 'hero-banners'],
         ['label' => 'Notifications', 'href' => '/admin/notifications.php', 'key' => 'notifications'],
+        ['label' => 'Admin Settings', 'href' => '/admin/settings.php', 'key' => 'admin-settings'],
     ];
     $groups = [
         'Marketing Associates' => ['primary' => 'associate-management', 'keys' => ['associate-create', 'associate-management', 'associate-review', 'associate-wallets', 'associate-profile']],
@@ -40,8 +42,8 @@ function adminPageStart(array $admin, string $title, string $active, array $brea
         'Plot Bookings' => ['primary' => 'bookings', 'keys' => ['bookings', 'booking-create', 'booking-profile']],
         'Site Visit Requests' => ['primary' => 'site-visits', 'keys' => ['site-visits', 'site-visit-create', 'site-visits-calendar', 'site-visit-profile']],
         'Operations & Finance' => ['primary' => 'leads', 'keys' => ['leads', 'commission', 'commission-report', 'withdrawals', 'reports']],
-        'Website Content' => ['primary' => 'projects', 'keys' => ['projects', 'specifications', 'amenities', 'gallery']],
-        'System' => ['primary' => 'notifications', 'keys' => ['notifications']],
+        'Website Content' => ['primary' => 'projects', 'keys' => ['projects', 'specifications', 'amenities', 'gallery', 'hero-banners']],
+        'System' => ['primary' => 'notifications', 'keys' => ['notifications', 'admin-settings']],
     ];
     ?>
 <!doctype html>
@@ -50,13 +52,13 @@ function adminPageStart(array $admin, string $title, string $active, array $brea
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title><?= Security::escape($title) ?> | Admin | EK Aram Developers</title>
+  <title><?= Security::escape($title) ?> | Admin | EKARAM Developers</title>
   <link rel="stylesheet" href="/assets/css/style.css">
   <link rel="stylesheet" href="/assets/css/admin.css">
 </head>
 <body class="admin-page">
   <header class="admin-header">
-    <a class="brand admin-brand" href="/admin/index.php"><span class="brand-mark">EA</span><span><strong>EK ARAM</strong><small>DEVELOPERS</small></span></a>
+    <a class="brand admin-brand" href="/admin/index.php"><img class="brand-logo" src="/assets/images/ekaram-logo.png" alt="" width="320" height="268"><span><strong>EKARAM</strong><small>DEVELOPERS</small></span></a>
     <div class="admin-user">
       <span><?= Security::escape($admin['full_name']) ?></span>
       <form action="/admin/logout.php" method="post"><input type="hidden" name="csrf_token" value="<?= Security::escape(Security::csrfToken()) ?>"><button type="submit">Sign out</button></form>
@@ -118,6 +120,16 @@ function adminPageEnd(array $scripts = ['/assets/js/admin.js']): void
     ?>
     </div>
   </main>
+  <dialog class="admin-dialog" aria-labelledby="admin-dialog-title" aria-describedby="admin-dialog-description">
+    <div class="admin-dialog-icon" aria-hidden="true"></div>
+    <h2 id="admin-dialog-title"></h2>
+    <p id="admin-dialog-description"></p>
+    <div class="admin-dialog-actions">
+      <button class="button button-outline-dark" type="button" data-dialog-cancel>Cancel</button>
+      <button class="button button-dark" type="button" data-dialog-ok>OK</button>
+    </div>
+  </dialog>
+  <script src="/assets/js/admin-dialog.js" defer></script>
   <?php foreach ($scripts as $script): ?><script src="<?= Security::escape($script) ?>" defer></script><?php endforeach; ?>
 </body>
 </html>

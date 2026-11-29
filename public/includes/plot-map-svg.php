@@ -4,7 +4,7 @@ declare(strict_types=1);
 $plotMapShowPlan = $plotMapShowPlan ?? true;
 $plotMapShowAdminDetails = $plotMapShowAdminDetails ?? false;
 ?>
-<div class="plot-map-viewport" data-map-viewport data-plot-board>
+<div class="plot-map-viewport" data-map-viewport data-plot-board data-live-plot-sync="<?= $plotMapShowAdminDetails ? 'admin' : 'public' ?>">
   <svg class="project-layout-map" data-project-layout-map viewBox="0 0 <?= PlotMapLayout::WIDTH ?> <?= PlotMapLayout::HEIGHT ?>" role="group" aria-label="Interactive map with <?= count($plotMapPlots) ?> clickable plots">
     <?php if ($plotMapShowPlan): ?>
       <image href="/assets/images/quantum-city-layout-draft.png" x="0" y="0" width="5000" height="3537" aria-hidden="true"></image>

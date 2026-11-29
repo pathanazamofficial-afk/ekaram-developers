@@ -124,7 +124,8 @@ $heroImage = !empty($gallery[0]['image_path'])
 $heroImageAlt = !empty($gallery[0]['image_path'])
     ? (string) $gallery[0]['alt_text']
     : 'Illustrative entrance rendering shown in the supplied brochure; not a photograph of a completed project.';
-$siteDescription = 'A premium residential plot development at Lam Village, Tadikonda, proudly presented by Merit Real Solutions and EK Aram Developers.';
+$heroBanners = $content['hero_banners'];
+$siteDescription = 'A premium residential plot development at Lam Village, Tadikonda, proudly presented by Merit Real Solutions and EKARAM Developers.';
 $canonicalUrl = $app['url'] !== '' ? $app['url'] . '/' : '';
 ?>
 <!doctype html>
@@ -133,12 +134,12 @@ $canonicalUrl = $app['url'] !== '' ? $app['url'] . '/' : '';
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="<?= Security::escape($siteDescription) ?>">
-  <meta name="keywords" content="residential plots Tadikonda, plots near Guntur, Lam Village plots, EK Aram Developers, Merit Real Solutions, Amaravati">
+  <meta name="keywords" content="residential plots Tadikonda, plots near Guntur, Lam Village plots, EKARAM Developers, Merit Real Solutions, Amaravati">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="<?= Security::escape($projectName) ?> | Merit Real Solutions &amp; EK Aram Developers">
+  <meta property="og:title" content="<?= Security::escape($projectName) ?> | Merit Real Solutions &amp; EKARAM Developers">
   <meta property="og:description" content="<?= Security::escape($siteDescription) ?>">
   <?php if ($canonicalUrl !== ''): ?><link rel="canonical" href="<?= Security::escape($canonicalUrl) ?>"><meta property="og:url" content="<?= Security::escape($canonicalUrl) ?>"><meta property="og:image" content="<?= Security::escape($app['url'] . '/assets/images/entrance-concept.jpg') ?>"><?php endif; ?>
-  <title><?= Security::escape($projectName) ?> | Merit Real Solutions &amp; EK Aram Developers</title>
+  <title><?= Security::escape($projectName) ?> | Merit Real Solutions &amp; EKARAM Developers</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
@@ -147,10 +148,11 @@ $canonicalUrl = $app['url'] !== '' ? $app['url'] . '/' : '';
 <body>
   <header class="site-header" id="top">
     <div class="container nav-wrap">
-      <a class="brand-pair" href="#top" aria-label="Merit Real Solutions and EK Aram Developers home">
+      <a class="brand-pair" href="#top" aria-label="Merit Real Solutions and EKARAM Developers home">
         <span class="brand-wordmark">MERIT<small>REAL SOLUTIONS</small></span>
         <span class="brand-ampersand" aria-hidden="true">&amp;</span>
-        <span class="brand-wordmark">EK ARAM<small>DEVELOPERS</small></span>
+        <img class="brand-logo" src="/assets/images/ekaram-logo.png" alt="" width="320" height="268">
+        <span class="brand-wordmark">EKARAM<small>DEVELOPERS</small></span>
       </a>
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Open navigation">
         <span></span><span></span><span></span>
@@ -173,36 +175,51 @@ $canonicalUrl = $app['url'] !== '' ? $app['url'] . '/' : '';
         </div>
       </details>
       <a class="associate-login" href="/marketing-associate/login.php">Login</a>
-      <a class="nav-cta" href="#site-visit">Book Site Visit</a>
+      <a class="nav-cta" href="#site-visit" data-site-visit-link>Book Site Visit</a>
     </div>
   </header>
 
   <main>
-    <section class="hero brochure-hero" aria-labelledby="hero-title">
+    <section class="hero brochure-hero" aria-labelledby="hero-title" <?= count($heroBanners) > 1 ? 'data-hero-slider' : '' ?>>
       <div class="hero-media">
+        <?php if ($heroBanners): ?>
+        <?php foreach ($heroBanners as $index => $banner): ?>
+        <img class="hero-slide <?= $index === 0 ? 'is-active' : '' ?>" data-hero-slide src="/media.php?file=<?= rawurlencode($banner['image_path']) ?>" alt="<?= Security::escape($banner['alt_text']) ?>" aria-hidden="<?= $index === 0 ? 'false' : 'true' ?>" <?= $index === 0 ? 'fetchpriority="high"' : 'loading="lazy"' ?> width="2560" height="1440">
+        <?php endforeach; ?>
+        <?php else: ?>
         <img src="<?= Security::escape($heroImage) ?>" alt="<?= Security::escape($heroImageAlt) ?>" fetchpriority="high" width="800" height="760">
+        <?php endif; ?>
       </div>
       <div class="hero-shade"></div>
       <div class="container hero-content">
         <p class="eyebrow">A new destination for a better tomorrow</p>
-        <p class="hero-collaboration">Proudly presented by <strong>Merit Real Solutions</strong> &amp; <strong>EK Aram Developers</strong></p>
+        <p class="hero-collaboration">Proudly presented by <strong>Merit Real Solutions</strong> &amp; <strong>EKARAM Developers</strong></p>
         <h1 id="hero-title">LOCATION CONNECTED TO TOMORROW</h1>
         <p class="hero-subtitle">A Premium Residential Plot Development</p>
         <p class="hero-description">Experience a better lifestyle with excellent connectivity, thoughtfully planned infrastructure and family-friendly amenities.</p>
         <div class="hero-actions">
           <a class="button button-light" href="#about">Explore Project</a>
           <a class="button button-outline" href="#plots">View Plot Layout</a>
-          <a class="button button-gold" href="#site-visit">Book a Site Visit</a>
+          <a class="button button-gold" href="#site-visit" data-site-visit-link>Book a Site Visit</a>
           <a class="button button-outline" href="<?= Security::escape($brochureUrl) ?>" <?= $brochurePath !== '' ? '' : 'download' ?>>Download Brochure</a>
         </div>
       </div>
-      <div class="hero-note">Illustrative project artwork from the supplied brochure</div>
+      <?php if (count($heroBanners) > 1): ?>
+      <div class="hero-slider-controls" role="group" aria-label="Hero image controls">
+        <button type="button" data-hero-previous aria-label="Previous image">&#8249;</button>
+        <div class="hero-slider-dots">
+          <?php foreach ($heroBanners as $index => $banner): ?><button type="button" data-hero-dot aria-label="Show image <?= $index + 1 ?>" aria-pressed="<?= $index === 0 ? 'true' : 'false' ?>"></button><?php endforeach; ?>
+        </div>
+        <button type="button" data-hero-next aria-label="Next image">&#8250;</button>
+      </div>
+      <?php endif; ?>
+      <?php if (!$heroBanners): ?><div class="hero-note">Illustrative project artwork from the supplied brochure</div><?php endif; ?>
     </section>
 
     <section class="intro section" id="about">
       <div class="container intro-grid">
         <div>
-          <p class="section-kicker">Merit Real Solutions &amp; EK Aram Developers</p>
+          <p class="section-kicker">Merit Real Solutions &amp; EKARAM Developers</p>
           <h2><?= Security::escape($projectName) ?></h2>
         </div>
         <div class="intro-copy">
@@ -295,7 +312,7 @@ $canonicalUrl = $app['url'] !== '' ? $app['url'] . '/' : '';
           <h2>A HEALTHY AND HAPPY FUTURE FOR YOUR FAMILY</h2>
           <p>A thoughtfully planned residential community where open spaces, greenery, convenient connectivity and family-friendly surroundings come together to create a better living experience.</p>
           <p class="brochure-disclaimer">Lifestyle image is illustrative and does not depict completed project facilities.</p>
-          <a class="button button-dark" href="#site-visit">Experience the project</a>
+          <a class="button button-dark" href="#site-visit" data-site-visit-link>Experience the project</a>
         </div>
       </div>
     </section>
@@ -370,26 +387,13 @@ $canonicalUrl = $app['url'] !== '' ? $app['url'] . '/' : '';
               include __DIR__ . '/includes/plot-map-svg.php';
             ?>
           </div>
-          <div class="available-plots">
-            <h3>Available plots</h3>
-            <?php $availablePlots = array_filter($content['plots'], static fn(array $plot): bool => $plot['status'] === 'available'); ?>
-            <?php if ($availablePlots): ?>
-              <ul>
-                <?php foreach ($availablePlots as $plot): ?>
-                  <li><span>Plot <?= Security::escape((string) $plot['plot_number']) ?></span><span><?= $plot['area_sqyd'] !== null ? Security::escape(number_format((float) $plot['area_sqyd'], 2, '.', ',')) . ' Sq. Yds.' : 'Area Not Specified' ?></span><span><?= $plot['facing_direction'] !== null ? Security::escape($plot['facing_direction']) . ' Facing' : 'Facing Not Specified' ?></span><strong><?= $plot['total_price'] !== null ? '₹' . Security::escape(Money::formatIndian((string) $plot['total_price'])) : 'Price Not Available' ?></strong><a href="#contact" class="plot-enquiry" data-enquire-plot="<?= Security::escape((string) $plot['plot_number']) ?>">Enquire</a></li>
-                <?php endforeach; ?>
-              </ul>
-            <?php else: ?>
-              <p>No plots are currently marked available. Contact the project team for confirmed inventory.</p>
-            <?php endif; ?>
-          </div>
         <?php else: ?>
           <div class="plot-empty"><strong>No plot inventory has been published yet.</strong><p>No sample plots are displayed. Please contact the project team for verified inventory and layout details.</p></div>
         <?php endif; ?>
         <?php if ($content['plots']): ?>
           <p class="plot-download"><a class="button button-outline-dark" href="/plot-prices.csv.php">Download all <?= count($content['plots']) ?> plot prices (CSV)</a></p>
           <dialog class="plot-detail-dialog" data-plot-dialog aria-labelledby="plot-dialog-title">
-            <form method="dialog"><button class="plot-dialog-close" aria-label="Close plot details">×</button></form>
+            <button type="button" class="plot-dialog-close" data-plot-dialog-close aria-label="Close plot details">×</button>
             <p class="section-kicker">Plot details</p>
             <h3 id="plot-dialog-title" data-plot-dialog-title></h3>
             <p class="plot-dialog-status" data-plot-dialog-status></p>
@@ -436,10 +440,6 @@ $canonicalUrl = $app['url'] !== '' ? $app['url'] . '/' : '';
 
     <section class="brochure-section section" id="brochure">
       <div class="container brochure-layout">
-        <div class="brochure-preview">
-          <img src="/assets/images/brochure-page-1.jpg" alt="Cover page of the supplied EK Aram Developers project brochure." width="1300" height="1654" loading="lazy">
-          <span>Supplied project brochure</span>
-        </div>
         <div class="brochure-copy">
           <p class="section-kicker">Project information</p>
           <h2>DISCOVER THE COMPLETE PROJECT</h2>
@@ -458,92 +458,50 @@ $canonicalUrl = $app['url'] !== '' ? $app['url'] . '/' : '';
       </div>
     </section>
 
-    <?php if (!empty($project['id'])): ?>
-    <section class="site-visit-section section" id="site-visit">
-      <div class="container site-visit-layout">
-        <div>
-          <p class="section-kicker">Plan a visit</p>
-          <h2>EXPERIENCE THE PROJECT IN PERSON</h2>
-          <p>Send a visit request to the project team. Your preferred time is a request and will be confirmed by the team.</p>
-          <p class="visit-address"><?= Security::escape($projectLocation) ?></p>
-        </div>
-        <form class="lead-form site-visit-form" data-lead-form method="post" action="/api/leads.php" id="site-visit">
-          <input type="hidden" name="csrf_token" value="<?= Security::escape($content['csrf_token']) ?>">
-          <input type="hidden" name="form_type" value="site_visit">
-          <input type="hidden" name="project_id" value="<?= (int) $project['id'] ?>">
-          <input type="text" name="website" class="honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
-          <div class="field"><label for="visit-name">Customer name</label><input id="visit-name" name="name" autocomplete="name" maxlength="150" required></div>
-          <div class="field"><label for="visit-phone">Contact number</label><input id="visit-phone" name="phone" autocomplete="tel" inputmode="tel" maxlength="25" required></div>
-          <div class="field full"><label for="visit-address">Full address</label><textarea id="visit-address" name="address" autocomplete="street-address" maxlength="500" rows="2" required></textarea></div>
-          <div class="field"><label for="visit-date">Preferred visit date</label><input id="visit-date" name="preferred_date" type="date" required></div>
-          <div class="field"><label for="visit-time">Preferred visit time</label><input id="visit-time" name="preferred_time" type="time" required></div>
-          <div class="field"><label for="visitor-count">Number of visitors</label><input id="visitor-count" name="visitor_count" type="number" min="1" max="50" value="1" required></div>
-          <div class="field"><label for="reference-name">Reference name <span>(optional)</span></label><input id="reference-name" name="reference_name" maxlength="150"></div>
-          <div class="field"><label for="reference-contact">Reference contact number <span>(optional)</span></label><input id="reference-contact" name="reference_contact" inputmode="tel" maxlength="25"></div>
-          <label class="consent full"><input name="consent" type="checkbox" value="1" required> I agree to be contacted about this site visit request.</label>
-          <button class="button button-dark full" type="submit">Request a Site Visit</button>
-          <p class="form-status" role="status" aria-live="polite"></p>
-        </form>
-      </div>
-    </section>
-    <?php else: ?>
-    <section class="site-visit-section section" id="site-visit">
-      <div class="container site-visit-cta">
-        <p class="section-kicker">Plan a visit</p><h2>EXPERIENCE THE PROJECT IN PERSON</h2>
-        <p>Site visit requests will be available when an administrator publishes the project record.</p>
-        <a class="button button-light" href="#contact">Request More Information</a>
-      </div>
-    </section>
-    <?php endif; ?>
-
     <section class="enquiry section" id="contact">
-      <div class="container enquiry-grid">
+      <div class="container enquiry-grid" id="enquiry">
         <div class="enquiry-copy">
-          <p class="section-kicker">Merit Real Solutions &amp; EK Aram Developers</p>
+          <p class="section-kicker">Merit Real Solutions &amp; EKARAM Developers</p>
           <h2>Ask the project team.</h2>
-          <p>Request verified plot availability, project details, or a call back.</p>
+          <p>Request project information, a callback, or a site visit. Visit times are subject to confirmation by the team.</p>
           <p><a href="mailto:<?= Security::escape($contactEmail) ?>"><?= Security::escape($contactEmail) ?></a></p>
           <?php if ($contactPhone !== ''): ?><p><a href="tel:<?= Security::escape($contactPhoneHref) ?>"><?= Security::escape($contactPhone) ?></a></p><?php endif; ?>
         </div>
-        <div class="lead-extra-forms">
-          <form class="lead-form" data-lead-form method="post" action="/api/leads.php">
-            <h3 class="full">Request information</h3>
+          <form class="lead-form" data-lead-form data-homepage-request method="post" action="/api/leads.php" id="site-visit">
+            <h3 class="full">Contact the project team</h3>
             <input type="hidden" name="csrf_token" value="<?= Security::escape($content['csrf_token']) ?>">
-            <input type="hidden" name="form_type" value="enquiry">
+            <?php if (!empty($project['id'])): ?><input type="hidden" name="project_id" value="<?= (int) $project['id'] ?>"><?php endif; ?>
             <input type="text" name="website" class="honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <div class="field full"><label for="request-type">Request type</label><select id="request-type" name="form_type"><option value="enquiry">Project enquiry</option><option value="callback">Request a callback</option><?php if (!empty($project['id'])): ?><option value="site_visit">Schedule a site visit</option><?php endif; ?></select></div>
             <div class="field"><label for="enquiry-name">Full name</label><input id="enquiry-name" name="name" autocomplete="name" maxlength="150" required></div>
             <div class="field"><label for="enquiry-phone">Mobile number</label><input id="enquiry-phone" name="phone" autocomplete="tel" inputmode="tel" maxlength="25" required></div>
             <div class="field"><label for="enquiry-email">Email address</label><input id="enquiry-email" name="email" type="email" autocomplete="email" maxlength="190"></div>
             <div class="field"><label for="interest">Interested in</label><select id="interest" name="interest"><option value="general">Project information</option><option value="plot">Plot details</option><option value="site_visit">Site visit</option></select></div>
+            <?php if (!empty($project['id'])): ?>
+            <div class="field full" data-visit-field hidden><label for="visit-address">Full address</label><textarea id="visit-address" name="address" autocomplete="street-address" maxlength="500" rows="2" data-visit-required disabled></textarea></div>
+            <div class="field" data-visit-field hidden><label for="visit-date">Preferred visit date</label><input id="visit-date" name="preferred_date" type="date" data-visit-required disabled></div>
+            <div class="field" data-visit-field hidden><label for="visit-time">Preferred visit time</label><input id="visit-time" name="preferred_time" type="time" data-visit-required disabled></div>
+            <div class="field" data-visit-field hidden><label for="visitor-count">Number of visitors</label><input id="visitor-count" name="visitor_count" type="number" min="1" max="50" value="1" data-visit-required disabled></div>
+            <div class="field" data-visit-field hidden><label for="reference-name">Reference name <span>(optional)</span></label><input id="reference-name" name="reference_name" maxlength="150" disabled></div>
+            <div class="field" data-visit-field hidden><label for="reference-contact">Reference contact number <span>(optional)</span></label><input id="reference-contact" name="reference_contact" inputmode="tel" maxlength="25" disabled></div>
+            <?php else: ?><p class="full">Site visit requests will be available when a project is published.</p><?php endif; ?>
             <div class="field full"><label for="message">Message</label><textarea id="message" name="message" rows="3" maxlength="2000"></textarea></div>
-            <label class="consent full"><input name="consent" type="checkbox" value="1" required> I agree to be contacted about this enquiry.</label>
-            <button class="button button-dark full" type="submit">Send Enquiry</button>
-            <p class="form-status" role="status" aria-live="polite"></p>
-          </form>
-          <form class="lead-form callback-form" data-lead-form method="post" action="/api/leads.php">
-            <h3 class="full">Request a callback</h3>
-            <input type="hidden" name="csrf_token" value="<?= Security::escape($content['csrf_token']) ?>">
-            <input type="hidden" name="form_type" value="callback">
-            <input type="text" name="website" class="honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
-            <div class="field full"><label for="callback-name">Full name</label><input id="callback-name" name="name" autocomplete="name" maxlength="150" required></div>
-            <div class="field full"><label for="callback-phone">Mobile number</label><input id="callback-phone" name="phone" autocomplete="tel" inputmode="tel" maxlength="25" required></div>
             <label class="consent full"><input name="consent" type="checkbox" value="1" required> I agree to be contacted about this request.</label>
-            <button class="button button-dark full" type="submit">Request Callback</button>
+            <button class="button button-dark full" type="submit">Send Request</button>
             <p class="form-status" role="status" aria-live="polite"></p>
           </form>
-        </div>
       </div>
     </section>
   </main>
 
   <footer class="footer">
     <div class="container footer-grid">
-      <div class="footer-brand-pair"><strong>MERIT REAL SOLUTIONS</strong><span>&amp;</span><strong>EK ARAM DEVELOPERS</strong></div>
+      <div class="footer-brand-pair"><strong>MERIT REAL SOLUTIONS</strong><span>&amp;</span><strong>EKARAM DEVELOPERS</strong></div>
       <p>A Premium Residential Plot Development · <?= Security::escape($projectLocation) ?></p>
       <div class="footer-links"><a href="#about">About Project</a><a href="#location">Location</a><a href="#amenities">Amenities</a><a href="#plots">Plot Layout</a><a href="#gallery">Gallery</a><a href="#contact">Contact</a></div>
       <div class="footer-contact"><strong>Contact</strong><a href="mailto:<?= Security::escape($contactEmail) ?>"><?= Security::escape($contactEmail) ?></a><?php if ($contactPhone !== ''): ?><a href="tel:<?= Security::escape($contactPhoneHref) ?>"><?= Security::escape($contactPhone) ?></a><?php endif; ?><?php if ($contactAddress !== ''): ?><span><?= Security::escape($contactAddress) ?></span><?php endif; ?></div>
     </div>
-    <div class="container footer-bottom"><span>&copy; <?= date('Y') ?> Merit Real Solutions &amp; EK Aram Developers</span><a href="<?= Security::escape($brochureUrl) ?>" <?= $brochurePath !== '' ? '' : 'download' ?>>Project brochure</a></div>
+    <div class="container footer-bottom"><span>&copy; <?= date('Y') ?> Merit Real Solutions &amp; EKARAM Developers</span><a href="<?= Security::escape($brochureUrl) ?>" <?= $brochurePath !== '' ? '' : 'download' ?>>Project brochure</a></div>
   </footer>
 
   <?php if ($whatsappPhone !== ''): ?>
@@ -552,5 +510,7 @@ $canonicalUrl = $app['url'] !== '' ? $app['url'] . '/' : '';
     <a class="whatsapp" href="#contact" aria-label="Contact the project team">Enquire</a>
   <?php endif; ?>
   <script src="/assets/js/main.js" defer></script>
+  <script src="/assets/js/hero-slider.js" defer></script>
+  <script src="/assets/js/live-plot-status.js" defer></script>
 </body>
 </html>

@@ -23,7 +23,7 @@ $plots = $pdo->query(
 associatePageStart($associate, $associateProfile, 'New Booking Request', 'booking-request', [['label' => 'Booking Requests']]);
 ?>
 <section class="admin-section">
-  <p>Booking requests reserve an available plot for 10 hours and remain subject to administrator confirmation.</p>
+  <p>Booking requests are subject to administrator confirmation and do not change plot availability.</p>
   <?php if ($projects && $plots): ?>
   <form class="admin-form admin-grid" data-admin-form action="/api/marketing-associate/requests.php" method="post">
     <input type="hidden" name="csrf_token" value="<?= Security::escape(Security::csrfToken()) ?>">
@@ -59,4 +59,4 @@ associatePageStart($associate, $associateProfile, 'New Booking Request', 'bookin
   <?php if (!$bookings): ?><tr><td colspan="6">No booking requests yet.</td></tr><?php endif; ?>
   </tbody></table></div>
 </section>
-<?php associatePageEnd(['/assets/js/marketing-associate-requests.js', '/assets/js/admin.js']); ?>
+<?php associatePageEnd(['/assets/js/marketing-associate-requests.js', '/assets/js/associate-form.js']); ?>

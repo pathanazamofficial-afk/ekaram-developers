@@ -45,6 +45,9 @@ $count->execute($params);
 $total = (int) $count->fetchColumn();
 $statement = $pdo->prepare(
     "SELECT pl.id, pl.project_id, pl.plot_number, pl.dimensions, pl.area_sqyd, pl.status,
+            (SELECT c.full_name FROM bookings b JOIN customers c ON c.id = b.customer_id
+             WHERE b.plot_id = pl.id AND b.status NOT IN ('cancelled', 'expired')
+             ORDER BY b.id DESC LIMIT 1) AS customer_name,
             p.name AS project_name, p.status AS project_status
      FROM plots pl JOIN projects p ON p.id = pl.project_id $where
      ORDER BY p.name, CAST(pl.plot_number AS UNSIGNED), pl.plot_number"
@@ -81,11 +84,11 @@ $plots = $statement->fetchAll();
     <a class="button button-outline-dark" href="/admin/plots.php">Clear</a>
   </form>
   <p><a href="/admin/plot-availability.php">Open availability view</a></p>
-  <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Plot</th><th>Project</th><th>Dimensions</th><th>Area</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+  <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Plot</th><th>Project</th><th>Dimensions</th><th>Area</th><th>Customer</th><th>Status</th><th>Actions</th></tr></thead><tbody>
   <?php foreach ($plots as $plot): ?>
-    <tr><td><?= Security::escape($plot['plot_number']) ?></td><td><?= Security::escape($plot['project_name']) ?></td><td><?= Security::escape($plot['dimensions']) ?></td><td><?= $plot['area_sqyd'] === null ? '—' : Security::escape((string) $plot['area_sqyd']) . ' sq. yds.' ?></td><td><?= Security::escape(PlotStatus::LABELS[$plot['status']] ?? $plot['status']) ?></td><td><a href="/admin/plot.php?id=<?= (int) $plot['id'] ?>&amp;return=<?= rawurlencode($returnUrl) ?>">Open plot</a><?php if ($plot['status'] === 'available' && $plot['project_status'] === 'published'): ?> · <a href="/admin/booking-create.php?project_id=<?= (int) $plot['project_id'] ?>&amp;plot_id=<?= (int) $plot['id'] ?>">Book</a><?php endif; ?></td></tr>
+    <tr><td><?= Security::escape($plot['plot_number']) ?></td><td><?= Security::escape($plot['project_name']) ?></td><td><?= Security::escape($plot['dimensions']) ?></td><td><?= $plot['area_sqyd'] === null ? '—' : Security::escape((string) $plot['area_sqyd']) . ' sq. yds.' ?></td><td><?= Security::escape((string) ($plot['customer_name'] ?? '—')) ?></td><td><?= Security::escape(PlotStatus::LABELS[$plot['status']] ?? $plot['status']) ?></td><td><a href="/admin/plot.php?id=<?= (int) $plot['id'] ?>&amp;return=<?= rawurlencode($returnUrl) ?>">Open plot</a><?php if ($plot['status'] === 'available' && $plot['project_status'] === 'published'): ?> · <a href="/admin/booking-create.php?project_id=<?= (int) $plot['project_id'] ?>&amp;plot_id=<?= (int) $plot['id'] ?>">Book</a><?php endif; ?></td></tr>
   <?php endforeach; ?>
-  <?php if (!$plots): ?><tr><td colspan="6">No plots match these filters.</td></tr><?php endif; ?>
+  <?php if (!$plots): ?><tr><td colspan="7">No plots match these filters.</td></tr><?php endif; ?>
   </tbody></table></div>
 </section>
 <?php adminPageEnd(); ?>

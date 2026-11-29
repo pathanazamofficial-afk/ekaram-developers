@@ -22,6 +22,9 @@ final class PublicContentService
         $plots = [];
         $gallery = [];
         $specifications = [];
+        $heroBanners = $pdo->query(
+            'SELECT image_path, alt_text FROM hero_banners WHERE active = 1 ORDER BY display_order, id'
+        )->fetchAll();
 
         $projectStatement = $pdo->query(
             "SELECT p.id, p.name, p.location, p.total_land_area, p.price_per_sqyd, p.status,
@@ -74,6 +77,7 @@ final class PublicContentService
             'plots' => $plots,
             'specifications' => $specifications,
             'gallery' => $gallery,
+            'hero_banners' => $heroBanners,
             'csrf_token' => Security::csrfToken(),
         ];
     }

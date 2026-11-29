@@ -82,4 +82,4 @@ associatePageStart($associate, $associateProfile, 'Plot Availability', 'plots', 
     </dl>
   </aside>
 </section>
-<?php associatePageEnd(['/assets/js/admin.js', '/assets/js/interactive-plot-map.js']); ?>
+<?php associatePageEnd(['/assets/js/associate-form.js', '/assets/js/interactive-plot-map.js', '/assets/js/live-plot-status.js']); ?>

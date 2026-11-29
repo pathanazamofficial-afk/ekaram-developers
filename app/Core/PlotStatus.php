@@ -5,11 +5,11 @@ final class PlotStatus
 {
     public const LABELS = [
         'available' => 'Available',
-        'recent_agreement' => 'Recent Agreement',
-        'booked' => 'Agreement',
+        'recent_agreement' => 'Agreement Completed',
+        'booked' => 'Booked',
         'sold' => 'Sold',
-        'reserved' => 'Temporarily reserved',
-        'blocked' => 'Admin-blocked',
+        'reserved' => 'Booking Pending',
+        'blocked' => 'Blocked',
     ];
 
     public const ADMIN_EDITABLE = [
@@ -17,6 +17,7 @@ final class PlotStatus
         'recent_agreement',
         'booked',
         'sold',
+        'reserved',
         'blocked',
     ];
 

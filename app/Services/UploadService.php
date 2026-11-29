@@ -25,9 +25,14 @@ final class UploadService
         );
     }
 
+    public static function storeHeroBannerImage(array $upload): string
+    {
+        return self::storeValidatedImage($upload, 'hero', ['image/jpeg', 'image/png', 'image/webp']);
+    }
+
     private static function storeValidatedImage(array $upload, string $category, array $allowedMimes): string
     {
-        if (!in_array($category, ['amenities', 'gallery', 'marketing-associates'], true)) {
+        if (!in_array($category, ['amenities', 'gallery', 'marketing-associates', 'hero'], true)) {
             throw new InvalidArgumentException('Invalid image category');
         }
         if (!isset($upload['error'], $upload['tmp_name'], $upload['size'])
@@ -63,6 +68,36 @@ final class UploadService
         $image = imagecreatefromstring($bytes);
         if ($image === false) {
             throw new InvalidArgumentException('The uploaded image could not be decoded');
+        }
+
+        if ($category === 'hero') {
+            $scale = min(1, 2560 / $dimensions[0], 1440 / $dimensions[1]);
+            if ($scale < 1 || $mime === 'image/webp') {
+                $width = max(1, (int) round($dimensions[0] * $scale));
+                $height = max(1, (int) round($dimensions[1] * $scale));
+                $resized = imagecreatetruecolor($width, $height);
+                if ($resized === false) {
+                    imagedestroy($image);
+                    throw new RuntimeException('Unable to resize the hero image');
+                }
+                if ($mime === 'image/png') {
+                    imagealphablending($resized, false);
+                    imagesavealpha($resized, true);
+                    imagefill($resized, 0, 0, imagecolorallocatealpha($resized, 0, 0, 0, 127));
+                } elseif ($mime === 'image/webp') {
+                    imagefill($resized, 0, 0, imagecolorallocate($resized, 255, 255, 255));
+                }
+                if (!imagecopyresampled($resized, $image, 0, 0, 0, 0, $width, $height, $dimensions[0], $dimensions[1])) {
+                    imagedestroy($resized);
+                    imagedestroy($image);
+                    throw new RuntimeException('Unable to resize the hero image');
+                }
+                imagedestroy($image);
+                $image = $resized;
+            }
+            if ($mime === 'image/png') {
+                imagesavealpha($image, true);
+            }
         }
 
         $directory = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'storage' . DIRECTORY_SEPARATOR . 'uploads' . DIRECTORY_SEPARATOR . $category;
@@ -130,7 +165,7 @@ final class UploadService
 
     public static function deleteStoredFile(?string $relativePath): bool
     {
-        if ($relativePath === null || !preg_match('~^(amenities|gallery|marketing-associates|brochures)/[a-f0-9]{32}\.(jpg|png|pdf)$~', $relativePath)) {
+        if ($relativePath === null || !preg_match('~^(amenities|gallery|marketing-associates|hero|brochures)/[a-f0-9]{32}\.(jpg|png|pdf)$~', $relativePath)) {
             return $relativePath === null;
         }
         $root = realpath(dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'storage' . DIRECTORY_SEPARATOR . 'uploads');

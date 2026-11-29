@@ -9,13 +9,13 @@ Security::startSession();
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Marketing Associate Password Help | EK Aram Developers</title>
+  <title>Marketing Associate Password Help | EKARAM Developers</title>
   <link rel="stylesheet" href="/assets/css/style.css">
   <link rel="stylesheet" href="/assets/css/admin.css">
 </head>
 <body class="admin-page">
   <main class="admin-auth associate-auth">
-    <a class="brand admin-brand" href="/"><span class="brand-mark">EA</span><span><strong>EK ARAM</strong><small>DEVELOPERS</small></span></a>
+    <a class="brand admin-brand" href="/"><img class="brand-logo" src="/assets/images/ekaram-logo.png" alt="" width="320" height="268"><span><strong>EKARAM</strong><small>DEVELOPERS</small></span></a>
     <p class="section-kicker">Marketing Associate Portal</p>
     <h1>Password help</h1>
     <p>Submit a reset request using your Login ID. An administrator must review it before your password can be reset.</p>

@@ -153,14 +153,47 @@ try {
         if (!$statusWasSubmitted) {
             $status = (string) $before['status'];
         }
-        if (($before['status'] === 'reserved' || $status === 'reserved') && $before['status'] !== $status) {
-            $pdo->rollBack();
-            Response::json(['success' => false, 'message' => 'Temporary reservation status is managed by its booking'], 409);
+        if ($before['status'] !== $status) {
+            $active = $pdo->prepare(
+                "SELECT id, status FROM bookings WHERE plot_id = :plot_id
+                 AND status IN ('reserved', 'pending_approval', 'confirmed') ORDER BY id FOR UPDATE"
+            );
+            $active->execute(['plot_id' => (int) $id]);
+            $incompatible = array_filter($active->fetchAll(), static function (array $booking) use ($status): bool {
+                if ($booking['status'] === 'confirmed') {
+                    return !in_array($status, ['booked', 'recent_agreement', 'sold'], true);
+                }
+                return $status !== 'reserved';
+            });
+            if ($incompatible && ($_POST['cancel_incompatible_bookings'] ?? '') !== '1') {
+                $pdo->rollBack();
+                Response::json(['success' => false, 'message' => 'This status requires cancelling an active booking. Confirm cancellation and save again.'], 409);
+            }
+            $cancel = $pdo->prepare("UPDATE bookings SET status = 'cancelled' WHERE id = :id");
+            $bookingHistory = $pdo->prepare(
+                "INSERT INTO booking_status_history (booking_id, old_status, new_status, changed_by, note)
+                 VALUES (:id, :old_status, 'cancelled', :actor, 'Cancelled for an admin plot status change')"
+            );
+            $bookingAudit = $pdo->prepare(
+                "INSERT INTO audit_logs (actor_user_id, action, entity_type, entity_id, before_data, after_data)
+                 VALUES (:actor, 'booking_cancelled_for_plot_status', 'booking', :id, :before_data, :after_data)"
+            );
+            foreach ($incompatible as $booking) {
+                $cancel->execute(['id' => (int) $booking['id']]);
+                $bookingHistory->execute(['id' => (int) $booking['id'], 'old_status' => $booking['status'], 'actor' => (int) $admin['id']]);
+                $bookingAudit->execute([
+                    'actor' => (int) $admin['id'],
+                    'id' => (int) $booking['id'],
+                    'before_data' => json_encode(['status' => $booking['status']], JSON_THROW_ON_ERROR),
+                    'after_data' => json_encode(['status' => 'cancelled', 'plot_status' => $status], JSON_THROW_ON_ERROR),
+                ]);
+            }
         }
         $statement = $pdo->prepare(
             'UPDATE plots SET project_id = :project_id, plot_number = :plot_number, dimensions = :dimensions,
                 length_ft = :length_ft, width_ft = :width_ft, area_sqyd = :area_sqyd, facing_direction = :facing_direction,
-                total_price = ROUND(:price_area * :price_rate, 2), status = :status
+                total_price = CASE WHEN :recalculate_price = 1 THEN ROUND(:price_area * :price_rate, 2)
+                                   ELSE total_price END, status = :status
              WHERE id = :id'
         );
         $statement->execute([
@@ -171,6 +204,8 @@ try {
             'width_ft' => $width !== '' ? $width : null,
             'area_sqyd' => $area !== '' ? $area : null,
             'facing_direction' => $facingDirection,
+            'recalculate_price' => (int) ((int) $before['project_id'] !== (int) $projectId
+                || ($before['area_sqyd'] === null ? '' : (string) $before['area_sqyd']) !== ($area === '' ? '' : number_format((float) $area, 2, '.', ''))),
             'price_area' => $area !== '' ? $area : null,
             'price_rate' => $rate,
             'status' => $status,

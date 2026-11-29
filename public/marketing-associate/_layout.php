@@ -23,13 +23,13 @@ function associatePageStart(array $associate, array $profile, string $title, str
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title><?= Security::escape($title) ?> | Marketing Associate | EK Aram Developers</title>
+  <title><?= Security::escape($title) ?> | Marketing Associate | EKARAM Developers</title>
   <link rel="stylesheet" href="/assets/css/style.css">
   <link rel="stylesheet" href="/assets/css/admin.css">
 </head>
 <body class="admin-page associate-dashboard">
   <header class="admin-header">
-    <a class="brand admin-brand" href="/marketing-associate/index.php"><span class="brand-mark">EA</span><span><strong>EK ARAM</strong><small>DEVELOPERS</small></span></a>
+    <a class="brand admin-brand" href="/marketing-associate/index.php"><img class="brand-logo" src="/assets/images/ekaram-logo.png" alt="" width="320" height="268"><span><strong>EKARAM</strong><small>DEVELOPERS</small></span></a>
     <div class="admin-user">
       <?php if ($profile['profile_photo_path'] !== null): ?><img class="associate-avatar" src="<?= Security::escape($photoUrl) ?>" alt="Your profile photo" style="object-position: <?= (int) $profile['photo_position_x'] ?>% <?= (int) $profile['photo_position_y'] ?>%"><?php else: ?><span class="associate-avatar associate-avatar-placeholder" aria-hidden="true"><?= Security::escape(strtoupper(substr($associate['full_name'], 0, 1))) ?></span><?php endif; ?>
       <span><?= Security::escape($associate['full_name']) ?> · Associate #<?= sprintf('%03d', (int) $profile['associate_id']) ?></span>
@@ -48,7 +48,7 @@ function associatePageStart(array $associate, array $profile, string $title, str
 <?php
 }
 
-function associatePageEnd(array $scripts = ['/assets/js/admin.js']): void
+function associatePageEnd(array $scripts = ['/assets/js/associate-form.js']): void
 {
     ?>
     </div>

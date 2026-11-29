@@ -54,4 +54,4 @@ associatePageStart($associate, $associateProfile, 'My Site Visits', 'site-visits
   <?php if (!$visits): ?><tr><td colspan="5">No site visit requests yet.</td></tr><?php endif; ?>
   </tbody></table></div>
 </section>
-<?php associatePageEnd(['/assets/js/marketing-associate-requests.js', '/assets/js/admin.js']); ?>
+<?php associatePageEnd(['/assets/js/marketing-associate-requests.js', '/assets/js/associate-form.js']); ?>

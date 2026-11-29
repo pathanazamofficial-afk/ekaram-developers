@@ -52,7 +52,7 @@ if ($projectId !== null) {
 ?>
 <?php adminPageStart($admin, 'Create Plot Booking', 'booking-create', [['label' => 'Plot Bookings', 'href' => '/admin/bookings.php'], ['label' => 'Create Booking']], '/admin/bookings.php'); ?>
 <section class="admin-section">
-  <p>Enter the customer details and choose an available plot. The plot will be reserved for 10 hours and must be confirmed by an administrator before the reservation expires.</p>
+  <p>Enter the customer details and choose an available plot. Creating the booking marks the plot as booked until an administrator changes it.</p>
   <form class="customer-search" method="get" action="/admin/booking-create.php">
     <label for="booking-project">Project</label>
     <select id="booking-project" name="project_id" required>
@@ -89,7 +89,7 @@ if ($projectId !== null) {
         <label class="full">Booking notes (optional)<textarea name="notes" rows="3" maxlength="1800"></textarea></label>
         <p class="full">If this phone number already belongs to a customer, their existing contact details will be kept and the booking will be linked to that record.</p>
         <label class="full admin-check"><input name="consent" type="checkbox" value="1" required> The customer has agreed to have their details used for this booking.</label>
-        <button class="button button-dark full" type="submit">Reserve plot for 10 hours</button>
+        <button class="button button-dark full" type="submit">Book plot</button>
       </form>
     <?php else: ?>
       <p class="empty-state">This project has no available plots with a valid price to reserve.</p>

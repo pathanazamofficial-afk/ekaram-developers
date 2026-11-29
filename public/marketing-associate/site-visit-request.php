@@ -48,4 +48,4 @@ associatePageStart($associate, $associateProfile, 'Request a Site Visit', 'site-
   </form>
   <?php else: ?><p class="empty-state">No published projects are available for site visit requests.</p><?php endif; ?>
 </section>
-<?php associatePageEnd(['/assets/js/marketing-associate-requests.js', '/assets/js/admin.js']); ?>
+<?php associatePageEnd(['/assets/js/marketing-associate-requests.js', '/assets/js/associate-form.js']); ?>

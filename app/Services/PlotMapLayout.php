@@ -8,27 +8,12 @@ final class PlotMapLayout
 
     public static function statusLabel(string $status, bool $agreementCompleted = false): string
     {
-        if ($status === 'recent_agreement' || ($status === 'booked' && $agreementCompleted)) {
-            return 'Agreement Completed';
-        }
-        if ($status === 'booked') {
-            return 'Booked';
-        }
-        if ($status === 'reserved') {
-            return 'Booking Pending';
-        }
-        if ($status === 'blocked') {
-            return 'Blocked';
-        }
-
         return PlotStatus::isValid($status) ? PlotStatus::LABELS[$status] : 'Status unavailable';
     }
 
     public static function colorClass(string $status, bool $agreementCompleted = false): string
     {
-        if ($status === 'recent_agreement' || $status === 'sold'
-            || ($status === 'booked' && $agreementCompleted)
-        ) {
+        if ($status === 'recent_agreement') {
             return 'agreement-completed';
         }
 

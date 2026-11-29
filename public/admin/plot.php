@@ -42,7 +42,7 @@ if (!in_array(parse_url($backUrl, PHP_URL_PATH), ['/admin/plots.php', '/admin/pl
 <section class="admin-section">
   <h2><?= Security::escape($plot['project_name']) ?> · Plot <?= Security::escape($plot['plot_number']) ?></h2>
   <?php if ($plot['status'] === 'available' && $plot['project_status'] === 'published'): ?><p><a class="button button-dark" href="/admin/booking-create.php?project_id=<?= (int) $plot['project_id'] ?>&amp;plot_id=<?= (int) $plot['id'] ?>">Book this plot</a></p><?php endif; ?>
-  <form class="admin-form admin-grid" data-admin-form action="/api/admin/plots.php" method="post">
+  <form class="admin-form admin-grid" data-admin-form data-current-status="<?= Security::escape($plot['status']) ?>" action="/api/admin/plots.php" method="post">
     <input type="hidden" name="csrf_token" value="<?= Security::escape(Security::csrfToken()) ?>">
     <input type="hidden" name="action" value="update">
     <input type="hidden" name="id" value="<?= (int) $plotId ?>">
@@ -53,12 +53,8 @@ if (!in_array(parse_url($backUrl, PHP_URL_PATH), ['/admin/plots.php', '/admin/pl
     <label>Facing<select name="facing_direction"><option value="">Not specified</option><?php foreach (PlotFacing::DIRECTIONS as $direction): ?><option value="<?= Security::escape($direction) ?>" <?= $plot['facing_direction'] === $direction ? 'selected' : '' ?>><?= Security::escape($direction) ?></option><?php endforeach; ?></select></label>
     <label>Length (ft)<input name="length_ft" type="number" min="0" step="0.01" value="<?= Security::escape((string) $plot['length_ft']) ?>"></label>
     <label>Width (ft)<input name="width_ft" type="number" min="0" step="0.01" value="<?= Security::escape((string) $plot['width_ft']) ?>"></label>
-    <?php if ($plot['status'] === 'reserved'): ?>
-      <input type="hidden" name="status" value="reserved">
-      <label>Status<input value="Reserved (managed by booking)" disabled></label>
-    <?php else: ?>
-      <label>Status<select name="status"><?php foreach (PlotStatus::ADMIN_EDITABLE as $status): ?><option value="<?= Security::escape($status) ?>" <?= $plot['status'] === $status ? 'selected' : '' ?>><?= Security::escape(PlotStatus::LABELS[$status]) ?></option><?php endforeach; ?></select></label>
-    <?php endif; ?>
+    <label>Status<select name="status"><?php foreach (PlotStatus::ADMIN_EDITABLE as $status): ?><option value="<?= Security::escape($status) ?>" <?= $plot['status'] === $status ? 'selected' : '' ?>><?= Security::escape(PlotStatus::LABELS[$status]) ?></option><?php endforeach; ?></select></label>
+    <label><input type="checkbox" name="cancel_incompatible_bookings" value="1"> Cancel incompatible active bookings if required. Existing payments, agreements and commissions will remain and must be reviewed separately.</label>
     <p class="full">Current price: <?= $plot['total_price'] === null ? 'Not available' : '₹' . Security::escape(Money::format((string) $plot['total_price'])) ?> · Project rate: <?= $plot['price_per_sqyd'] === null ? 'Not set' : '₹' . Security::escape(Money::format((string) $plot['price_per_sqyd'])) . ' per sq. yd.' ?></p>
     <button class="button button-dark full" type="submit">Save plot details</button>
   </form>

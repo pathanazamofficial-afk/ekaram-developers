@@ -16,14 +16,14 @@ try {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Explore project amenities from EK Aram Developers.">
-  <title>Amenities | <?= Security::escape($content['project']['name'] ?: 'EK Aram Developers') ?></title>
+  <meta name="description" content="Explore project amenities from EKARAM Developers.">
+  <title>Amenities | <?= Security::escape($content['project']['name'] ?: 'EKARAM Developers') ?></title>
   <link rel="stylesheet" href="/assets/css/style.css">
 </head>
 <body>
   <header class="site-header amenities-header">
     <div class="container nav-wrap">
-      <a class="brand" href="/" aria-label="EK Aram Developers home"><span class="brand-mark">EA</span><span><strong>EK ARAM</strong><small>DEVELOPERS</small></span></a>
+      <a class="brand" href="/" aria-label="EKARAM Developers home"><img class="brand-logo" src="/assets/images/ekaram-logo.png" alt="" width="320" height="268"><span><strong>EKARAM</strong><small>DEVELOPERS</small></span></a>
       <a class="nav-cta" href="/#enquiry">Enquire now</a>
     </div>
   </header>
@@ -45,6 +45,6 @@ try {
       </div>
     </section>
   </main>
-  <footer class="footer"><div class="container footer-bottom"><a href="/">Back to EK Aram Developers</a><span>&copy; <?= date('Y') ?> EK Aram Developers</span></div></footer>
+  <footer class="footer"><div class="container footer-bottom"><a href="/">Back to EKARAM Developers</a><span>&copy; <?= date('Y') ?> EKARAM Developers</span></div></footer>
 </body>
 </html>

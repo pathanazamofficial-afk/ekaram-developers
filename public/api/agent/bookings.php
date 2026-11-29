@@ -23,12 +23,12 @@ try {
     $booking = BookingService::reserve(Database::connection(), (int) $employee['id'], (int) $leadId, (int) $plotId);
     Response::json([
         'success' => true,
-        'message' => 'The plot is reserved for 10 hours, pending administrator approval.',
+        'message' => 'Booking request submitted for administrator approval. The plot status has not changed.',
         'booking' => $booking,
     ], 201);
 } catch (DomainException $exception) {
     Response::json(['success' => false, 'message' => $exception->getMessage()], 409);
 } catch (Throwable $exception) {
-    error_log('Plot reservation failed: ' . $exception->getMessage());
-    Response::json(['success' => false, 'message' => 'The plot could not be reserved'], 500);
+    error_log('Booking request failed: ' . $exception->getMessage());
+    Response::json(['success' => false, 'message' => 'The booking request could not be submitted'], 500);
 }

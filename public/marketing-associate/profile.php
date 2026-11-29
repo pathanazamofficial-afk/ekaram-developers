@@ -46,4 +46,4 @@ associatePageStart($associate, $profile, 'My Profile', 'profile', [['label' => '
     <button class="button button-dark full" type="submit">Save profile</button>
   </form>
 </section>
-<?php associatePageEnd(['/assets/js/marketing-associate-profile.js', '/assets/js/admin.js']); ?>
+<?php associatePageEnd(['/assets/js/marketing-associate-profile.js', '/assets/js/associate-form.js']); ?>

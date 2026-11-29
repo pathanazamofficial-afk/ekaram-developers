@@ -6,6 +6,4 @@ if (PHP_SAPI !== 'cli') {
     exit;
 }
 
-require_once __DIR__ . '/../app/bootstrap.php';
-$count = BookingService::releaseExpired(Database::connection());
-fwrite(STDOUT, "Released {$count} expired reservation(s).\n");
+fwrite(STDOUT, "Automatic reservation expiry is disabled. No records were changed.\n");

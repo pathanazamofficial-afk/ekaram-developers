@@ -94,7 +94,7 @@ try {
 
     Response::json([
         'success' => true,
-        'message' => 'Booking created. The plot is reserved for 10 hours and is awaiting admin confirmation.',
+        'message' => 'Booking created and plot marked as booked.',
         'booking_reference' => $reservation['reference'],
         'redirect_url' => '/admin/booking.php?id=' . (int) $reservation['id'],
     ], 201);

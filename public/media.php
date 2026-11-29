@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 $relativePath = (string) ($_GET['file'] ?? '');
-if (!preg_match('~^(amenities|gallery|brochures)/[a-f0-9]{32}\.(jpg|png|pdf)$~', $relativePath, $matches)) {
+if (!preg_match('~^(amenities|gallery|hero|brochures)/[a-f0-9]{32}\.(jpg|png|pdf)$~', $relativePath, $matches)) {
     http_response_code(404);
     exit;
 }
