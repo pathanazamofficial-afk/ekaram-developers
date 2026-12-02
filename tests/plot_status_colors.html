@@ -46,6 +46,7 @@
     ["sold", "Sold", "rgb(40, 167, 69)", "sold"],
     ["booked", "Booked", "rgb(124, 58, 237)", "booked"],
     ["reserved", "Booking Pending", "rgb(255, 213, 79)", "reserved"],
+    ["mortgage", "Mortgage", "rgb(198, 40, 40)", "mortgage"],
   ];
   let current = statuses[0];
   for (const [status, label, , color] of statuses) {
@@ -103,7 +104,7 @@
           || dialog.textContent !== label || detail.textContent !== label
           || plot.querySelector(".map-plot-shape").getAttribute("points") !== originalPoints
           || contrast < 4.5
-          || number !== (status === "blocked" || status === "booked" ? "rgb(255, 255, 255)" : "rgb(23, 37, 31)")) {
+          || number !== (status === "blocked" || status === "booked" || status === "mortgage" ? "rgb(255, 255, 255)" : "rgb(23, 37, 31)")) {
         fail(`Unexpected colour or live status for ${status}`);
       }
     }

@@ -141,7 +141,7 @@ CREATE TABLE plots (
   width_ft DECIMAL(8,2) NULL,
   area_sqyd DECIMAL(10,2) NULL,
   facing_direction VARCHAR(20) NULL,
-  status ENUM('available','reserved','booked','recent_agreement','sold','blocked') NOT NULL DEFAULT 'available',
+  status ENUM('available','reserved','booked','recent_agreement','sold','blocked','mortgage') NOT NULL DEFAULT 'available',
   total_price DECIMAL(14,2) NULL,
   map_x DECIMAL(8,3) NULL,
   map_y DECIMAL(8,3) NULL,

@@ -20,6 +20,8 @@ const counts = [
   { dataset: { plotCount: "sold" }, textContent: "0" },
 ];
 const total = { textContent: "1" };
+const heroCount = { textContent: "1" };
+const heroNotice = { hidden: true };
 const root = {
   dataset: { livePlotSync: "public" },
   querySelectorAll: () => [plot],
@@ -27,7 +29,12 @@ const root = {
 };
 const document = {
   hidden: false,
-  querySelector: (selector) => selector === "[data-live-plot-sync]" ? root : total,
+  querySelector: (selector) => ({
+    "[data-live-plot-sync]": root,
+    "[data-plot-total]": total,
+    "[data-hero-available-count]": heroCount,
+    "[data-hero-live-notice]": heroNotice,
+  })[selector] || null,
   querySelectorAll: () => counts,
   createElement: () => ({ setAttribute() {}, hidden: false, textContent: "" }),
   addEventListener() {},
@@ -41,8 +48,8 @@ const window = {
 };
 let payload = {
   success: true,
-  plots: [{ id: 1, status: "sold", label: "Sold", color: "sold" }],
-  counts: { available: 0, sold: 1 },
+  plots: [{ id: 1, status: "sold", label: "Sold", color: "sold" }, { id: 2, status: "available", label: "Available", color: "available" }],
+  counts: { available: 1, sold: 1 },
 };
 const context = {
   document, window, Map, Number, String,
@@ -60,8 +67,9 @@ async function main() {
   assert.equal(classes.has("status-available"), false);
   assert.equal(classes.has("status-sold"), true);
   assert.match(plot["aria-label"], /Sold/);
-  assert.equal(counts[0].textContent, "0");
+  assert.equal(counts[0].textContent, "1");
   assert.equal(counts[1].textContent, "1");
+  assert.equal(heroCount.textContent, "0");
   assert.equal(events, 1);
   assert.equal(root.notice.hidden, true);
 
@@ -69,12 +77,19 @@ async function main() {
   await interval();
   assert.equal(plot.dataset.status, "sold");
   assert.equal(root.notice.hidden, false);
+  assert.equal(heroNotice.hidden, false);
   assert.equal(errors.length, 1);
 
-  payload = { success: true, plots: [{ id: 1, status: "booked", label: "Booked", color: "booked" }], counts: { available: 0, sold: 0 } };
+  payload = { success: true, plots: [{ id: 1, status: "mortgage", label: "Mortgage", color: "mortgage" }], counts: { available: 0, sold: 0 } };
   await interval();
-  assert.equal(plot.dataset.status, "booked");
+  assert.equal(plot.dataset.status, "mortgage");
+  assert.equal(classes.has("status-mortgage"), true);
+  assert.equal(classes.has("status-sold"), false);
   assert.equal(root.notice.hidden, true);
+  assert.equal(heroNotice.hidden, true);
+  payload = { success: true, plots: [{ id: 1, status: "available", label: "Available", color: "available" }], counts: { available: 1, sold: 0 } };
+  await interval();
+  assert.equal(heroCount.textContent, "1");
   console.log("Live plot status synchronization checks passed.");
 }
 

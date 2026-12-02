@@ -5,6 +5,11 @@ $plotMapShowPlan = $plotMapShowPlan ?? true;
 $plotMapShowAdminDetails = $plotMapShowAdminDetails ?? false;
 ?>
 <div class="plot-map-viewport" data-map-viewport data-plot-board data-live-plot-sync="<?= $plotMapShowAdminDetails ? 'admin' : 'public' ?>">
+  <div class="plot-map-status-key" aria-label="Plot status legend">
+    <?php foreach (PlotStatus::LABELS as $status => $label): ?>
+      <span><i class="status-<?= Security::escape(PlotMapLayout::colorClass($status)) ?>" aria-hidden="true"></i><?= Security::escape($label) ?></span>
+    <?php endforeach; ?>
+  </div>
   <svg class="project-layout-map" data-project-layout-map viewBox="0 0 <?= PlotMapLayout::WIDTH ?> <?= PlotMapLayout::HEIGHT ?>" role="group" aria-label="Interactive map with <?= count($plotMapPlots) ?> clickable plots">
     <?php if ($plotMapShowPlan): ?>
       <image href="/assets/images/quantum-city-layout-draft.png" x="0" y="0" width="5000" height="3537" aria-hidden="true"></image>

@@ -55,11 +55,13 @@ The homepage has one form for enquiries, callbacks and site visits. Admins can v
 
 Admin mutation forms use `data-admin-form` and the shared `AdminDialogs` component for confirmation and server-confirmed success or error messages. Forms can specify `data-confirm` and `data-success-title`; custom admin handlers can call `AdminDialogs.confirm`, `success`, or `error` and await the result. A connection error does not prove a save failed, so check the current record before retrying.
 
-The six stored plot status codes are displayed as Available (`available`), Agreement Completed (`recent_agreement`), Booked (`booked`), Sold (`sold`), Booking Pending (`reserved`), and Blocked (`blocked`). This preserves the existing values without rewriting plot or agreement records. Admins can update an individual plot, including one with an active booking; an incompatible booking is cancelled only after explicit confirmation and its history is retained. The bulk status tool continues to reject plots with active bookings.
+The stored plot status codes are displayed as Available (`available`), Agreement Completed (`recent_agreement`), Booked (`booked`), Sold (`sold`), Booking Pending (`reserved`), Blocked (`blocked`), and Mortgage (`mortgage`). For an existing database, back it up and apply `database/plot_mortgage_status_migration.sql` before using Mortgage; this adds an enum value without changing existing plot statuses. Do not apply it to production without separate approval and a verified backup. Admins can update an individual plot, including one with an active booking; an incompatible booking is cancelled only after explicit confirmation and its history is retained. The bulk status tool continues to reject plots with active bookings.
 
-Map shapes and status indicators use cream for Available, light blue for Agreement Completed, purple for Booked, green for Sold, yellow for Booking Pending, and dark gray for Blocked.
+Map shapes and status indicators use cream for Available, light blue for Agreement Completed, purple for Booked, green for Sold, yellow for Booking Pending, dark gray for Blocked, and red for Mortgage.
+The map displays the complete status legend in its top-right corner.
 
 Open public, admin and associate maps and the admin inventory dashboard refresh status data approximately every 15 seconds while visible. An on-page message warns if live updates fail; public feeds contain published projects only.
+The homepage hero counts Available plots from the same project shown on its map and refreshes with that map; its displayed project capacity is 235 plots.
 
 Booking details support remarks, price changes, and confirmed transfers between plots in the same project. Price and plot changes are rejected if payment, agreement, or commission records exist; transfers also require an available destination and explicit confirmation. Customer contact information is edited on the linked customer page. These safeguards do not reverse payments or commissions.
 

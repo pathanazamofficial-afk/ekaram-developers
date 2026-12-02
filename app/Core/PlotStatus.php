@@ -10,6 +10,7 @@ final class PlotStatus
         'sold' => 'Sold',
         'reserved' => 'Booking Pending',
         'blocked' => 'Blocked',
+        'mortgage' => 'Mortgage',
     ];
 
     public const ADMIN_EDITABLE = [
@@ -19,6 +20,7 @@ final class PlotStatus
         'sold',
         'reserved',
         'blocked',
+        'mortgage',
     ];
 
     public static function isValid(string $status): bool

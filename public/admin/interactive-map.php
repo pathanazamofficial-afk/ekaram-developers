@@ -53,12 +53,9 @@ unset($plot);
     <label for="interactive-map-status">Live inventory status
       <select id="interactive-map-status" data-map-status>
         <option value="">All statuses</option>
-        <option value="available">Available</option>
-        <option value="reserved">Booking Pending</option>
-        <option value="booked">Booked</option>
-        <option value="recent_agreement">Agreement Completed</option>
-        <option value="sold">Sold</option>
-        <option value="blocked">Blocked</option>
+        <?php foreach (PlotStatus::LABELS as $status => $label): ?>
+          <option value="<?= Security::escape($status) ?>"><?= Security::escape($label) ?></option>
+        <?php endforeach; ?>
       </select>
     </label>
     <button class="button button-outline-dark" type="button" data-map-reset>Reset</button>

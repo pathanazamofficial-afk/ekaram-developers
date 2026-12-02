@@ -129,6 +129,9 @@ if (PlotMapLayout::statusLabel('booked') !== 'Booked'
     || PlotMapLayout::colorClass('sold') !== 'sold'
     || PlotMapLayout::colorClass('available') !== 'available'
     || PlotMapLayout::statusLabel('blocked') !== 'Blocked'
+    || PlotMapLayout::statusLabel('mortgage') !== 'Mortgage'
+    || PlotMapLayout::colorClass('mortgage') !== 'mortgage'
+    || !in_array('mortgage', PlotStatus::ADMIN_EDITABLE, true)
 ) {
     throw new RuntimeException('Map status labels or color states do not distinguish bookings from completed agreements');
 }
@@ -138,6 +141,7 @@ if (count($mappedPlots) !== 235 || count($plotIds) !== 235) {
 }
 
 $plotMapPlots = $mappedPlots;
+$plotMapPlots[0]['status'] = 'mortgage';
 $plotMapShowPlan = true;
 $plotMapShowAdminDetails = false;
 ob_start();
@@ -146,8 +150,17 @@ $renderedMap = ob_get_clean();
 if ($renderedMap === false
     || substr_count($renderedMap, 'data-map-plot') !== 235
     || substr_count($renderedMap, 'role="button"') !== 235
+    || !str_contains($renderedMap, 'status-mortgage map-color-mortgage')
+    || !str_contains($renderedMap, 'plot-map-status-key')
 ) {
     throw new RuntimeException('The shared SVG must render 235 individually clickable plot blocks');
+}
+preg_match('/<div class="plot-map-status-key"[^>]*>(.*?)<\/div>/s', $renderedMap, $legend);
+foreach (PlotStatus::LABELS as $status => $label) {
+    $item = 'class="status-' . PlotMapLayout::colorClass($status) . '" aria-hidden="true"></i>' . $label;
+    if (!isset($legend[1]) || !str_contains($legend[1], $item)) {
+        throw new RuntimeException('The map legend is missing ' . $label);
+    }
 }
 
 $draftPath = __DIR__ . '/../app/data/quantum-city-layout-draft.json';

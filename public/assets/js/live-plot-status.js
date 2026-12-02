@@ -37,6 +37,10 @@ if (livePlotRoot) {
         element.dataset.search = [element.dataset.plot, plot.label, element.dataset.dimensions, element.dataset.area, element.dataset.facingLabel].join(" ");
         element.setAttribute("aria-label", `Plot ${element.dataset.plot}, ${plot.label}, ${element.dataset.area}, position ${element.dataset.position}`);
       });
+      const heroCount = document.querySelector("[data-hero-available-count]");
+      if (heroCount) {
+        heroCount.textContent = String(displayed.filter((plot) => byId.get(plot.dataset.plotId).status === "available").length);
+      }
       document.querySelectorAll("[data-plot-count]").forEach((element) => {
         const count = result.counts[element.dataset.plotCount];
         if (!Number.isInteger(count) || count < 0) throw new Error("Status feed returned invalid counts");
@@ -46,11 +50,15 @@ if (livePlotRoot) {
       if (total) total.textContent = String(result.plots.length);
       livePlotNotice.hidden = true;
       livePlotNotice.textContent = "";
+      const heroNotice = document.querySelector("[data-hero-live-notice]");
+      if (heroNotice) heroNotice.hidden = true;
       window.dispatchEvent(new CustomEvent("plot-status-updated"));
     } catch (error) {
       console.error("Live plot status update failed:", error);
       livePlotNotice.textContent = "Live plot updates are unavailable. Refresh the page or try again later.";
       livePlotNotice.hidden = false;
+      const heroNotice = document.querySelector("[data-hero-live-notice]");
+      if (heroNotice) heroNotice.hidden = false;
     } finally {
       livePlotRequest = false;
     }

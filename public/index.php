@@ -125,6 +125,10 @@ $heroImageAlt = !empty($gallery[0]['image_path'])
     ? (string) $gallery[0]['alt_text']
     : 'Illustrative entrance rendering shown in the supplied brochure; not a photograph of a completed project.';
 $heroBanners = $content['hero_banners'];
+$availablePlotCount = count(array_filter(
+    $content['plots'],
+    static fn(array $plot): bool => $plot['status'] === 'available'
+));
 $siteDescription = 'A premium residential plot development at Lam Village, Tadikonda, proudly presented by Merit Real Solutions and EKARAM Developers.';
 $canonicalUrl = $app['url'] !== '' ? $app['url'] . '/' : '';
 ?>
@@ -190,19 +194,13 @@ $canonicalUrl = $app['url'] !== '' ? $app['url'] . '/' : '';
         <img src="<?= Security::escape($heroImage) ?>" alt="<?= Security::escape($heroImageAlt) ?>" fetchpriority="high" width="800" height="760">
         <?php endif; ?>
       </div>
-      <div class="hero-shade"></div>
       <div class="container hero-content">
-        <p class="eyebrow">A new destination for a better tomorrow</p>
-        <p class="hero-collaboration">Proudly presented by <strong>Merit Real Solutions</strong> &amp; <strong>EKARAM Developers</strong></p>
-        <h1 id="hero-title">LOCATION CONNECTED TO TOMORROW</h1>
-        <p class="hero-subtitle">A Premium Residential Plot Development</p>
-        <p class="hero-description">Experience a better lifestyle with excellent connectivity, thoughtfully planned infrastructure and family-friendly amenities.</p>
-        <div class="hero-actions">
-          <a class="button button-light" href="#about">Explore Project</a>
-          <a class="button button-outline" href="#plots">View Plot Layout</a>
-          <a class="button button-gold" href="#site-visit" data-site-visit-link>Book a Site Visit</a>
-          <a class="button button-outline" href="<?= Security::escape($brochureUrl) ?>" <?= $brochurePath !== '' ? '' : 'download' ?>>Download Brochure</a>
-        </div>
+        <h1 id="hero-title" class="hero-availability">
+          <span class="hero-availability-number" data-hero-available-count><?= $availablePlotCount ?></span>
+          <span class="hero-availability-label">Available</span>
+          <span class="hero-availability-total">Out of 235 plots</span>
+        </h1>
+        <p class="hero-availability-notice" data-hero-live-notice role="status" hidden>Live updates unavailable. Refresh the page to check availability.</p>
       </div>
       <?php if (count($heroBanners) > 1): ?>
       <div class="hero-slider-controls" role="group" aria-label="Hero image controls">
@@ -213,7 +211,6 @@ $canonicalUrl = $app['url'] !== '' ? $app['url'] . '/' : '';
         <button type="button" data-hero-next aria-label="Next image">&#8250;</button>
       </div>
       <?php endif; ?>
-      <?php if (!$heroBanners): ?><div class="hero-note">Illustrative project artwork from the supplied brochure</div><?php endif; ?>
     </section>
 
     <section class="intro section" id="about">
